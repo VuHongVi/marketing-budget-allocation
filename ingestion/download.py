@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import hashlib
 import sys
+import time
+import urllib.error
 import urllib.request
+from http.client import HTTPResponse
 from pathlib import Path
 
 import yaml
@@ -26,14 +29,31 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def open_url(url: str, attempts: int = 5, first_wait: float = 2.0) -> HTTPResponse:
+    """Open a URL, and try again after 2, 4, 8 and 16 seconds while the server is only busy.
+
+    A missing or forbidden file (HTTP 404, 403) fails at once: waiting would not change the answer.
+    """
+    request = urllib.request.Request(url, headers={"User-Agent": "portfolio-pipeline"})
+    for attempt in range(1, attempts + 1):
+        try:
+            return urllib.request.urlopen(request, timeout=120)
+        except urllib.error.URLError as error:
+            code = getattr(error, "code", None)
+            busy = code is None or code == 429 or code >= 500
+            if not busy or attempt == attempts:
+                raise
+            time.sleep(first_wait * 2 ** (attempt - 1))
+    raise AssertionError("unreachable")
+
+
 def fetch(name: str, spec: dict) -> str:
     """Download one file unless a verified copy already exists."""
     target = RAW / name
     if target.exists() and sha256(target) == spec["sha256"]:
         return "already verified"
     partial = target.with_suffix(target.suffix + ".part")
-    request = urllib.request.Request(spec["url"], headers={"User-Agent": "portfolio-pipeline"})
-    with urllib.request.urlopen(request, timeout=120) as response, partial.open("wb") as handle:
+    with open_url(spec["url"]) as response, partial.open("wb") as handle:
         while block := response.read(1 << 20):
             handle.write(block)
     found = sha256(partial)
