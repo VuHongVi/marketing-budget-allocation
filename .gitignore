@@ -1,5 +1,5 @@
 # Raw files and the warehouse are rebuilt by the pipeline; nothing here is needed in git
-data/
+/data/
 dbt/target/
 dbt/logs/
 logs/

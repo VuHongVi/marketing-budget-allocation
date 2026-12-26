@@ -3,7 +3,7 @@ name = "budget-allocation"
 version = "1.0.0"
 description = "Which channel should get the next marketing dollar, brand by brand"
 requires-python = ">=3.11"
-dependencies = ["duckdb>=1.4", "numpy>=2.0", "pandas>=2.2", "scipy>=1.14", "pyyaml>=6.0"]
+dependencies = ["duckdb>=1.4", "numpy>=2.0", "pandas>=2.2", "pyarrow>=17", "scipy>=1.14", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
 dev = ["dbt-core>=1.10.5,<2", "dbt-duckdb>=1.9.6", "pytest>=8.0", "ruff>=0.8", "matplotlib>=3.9"]
