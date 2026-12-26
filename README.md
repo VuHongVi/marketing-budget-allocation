@@ -85,19 +85,27 @@ GitHub Actions runs all of it on every change, from the raw file to the decision
 ### The star schema
 
 ```mermaid
+---
+config:
+  er:
+    nodeSpacing: 24
+    rankSpacing: 150
+    minEntityHeight: 36
+    entityPadding: 10
+---
 erDiagram
+    direction LR
     dim_brand         ||--o{ fct_sales_daily      : "79,878 shop days"
     dim_date          ||--o{ fct_sales_daily      : ""
     dim_brand         ||--o{ fct_channel_daily    : "262,510 shop-channel days"
     dim_date          ||--o{ fct_channel_daily    : ""
     dim_channel       ||--o{ fct_channel_daily    : ""
-    dim_channel_group ||--o{ dim_channel          : ""
     dim_brand         ||--o{ fct_geo_sales_daily  : "31,581 shop-country days"
     dim_territory     ||--o{ fct_geo_sales_daily  : ""
-    dim_brand         ||--o{ fct_channel_response : "effect and next dollar"
+    dim_brand         ||--o{ fct_channel_response : "301 effects"
     dim_channel_group ||--o{ fct_channel_response : ""
-    dim_brand         ||--o{ fct_budget_plan      : "plan for 6 limits"
-    dim_brand         ||--o{ fct_plan_gain_draw   : "500 versions of the gain"
+    dim_brand         ||--o{ fct_budget_plan      : "1,152 plan lines"
+    dim_channel_group ||--o{ fct_budget_plan      : ""
 ```
 
 Totals and countries are separate facts on purpose. The file repeats every sale in a country row, and adding both up counts it twice.
@@ -106,7 +114,7 @@ Totals and countries are separate facts on purpose. The file repeats every sale 
 
 | Step | The usual way | What this project does, and why |
 |---|---|---|
-| **What to explain** | The level of weekly sales | The change against the 8 weeks before. Everything constant in a shop, such as size and prices, drops out and cannot be mistaken for an ad effect. |
+| **What to explain** | The level of weekly sales | The change against the 8 weeks before. Whatever stays the same in a shop, such as its size and its brand, drops out and cannot be mistaken for an ad effect. |
 | **Whose effect** | One model per shop, or one for all | Partial pooling. Every shop starts from the average and moves away from it only as far as its own data allow. This beats both the last weeks' average (18% error against 25%) and the seasonal one (24%). |
 | **Cause or coincidence?** | Trust the regression | 188 on and off switches in 55 shops as natural experiments. Search keeps 33% of its regression effect, Shopping and Meta 64%. |
 | **Does the correction work?** | Hope so | Simulated markets with a known answer. When budgets follow demand fully, the regression is off by a factor of 2.8 and the corrected estimate by 1.13. |
@@ -129,6 +137,7 @@ Each page answers one question, and its headline is a sentence with live numbers
 The response curve runs inside DAX, so every slider position is computed for each shop and then added up:
 
 ```dax
+-- Search, Shopping and Meta hold the values of the sliders
 Simulated Extra Sales =
 SUMX (
     VALUES ( Business[brand_key] ),
@@ -137,10 +146,15 @@ SUMX (
         CALCULATE (
             SUMX (
                 Response,
-                VAR Change = SWITCH ( Response[channel_group_key], "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0 )
+                VAR Change =
+                    SWITCH (
+                        Response[channel_group_key],
+                        "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0
+                    )
                 VAR Pressure = Response[scale_usd] + Response[weekly_spend_usd]
                 RETURN
-                    Response[slope] * LN ( 1 + DIVIDE ( Response[weekly_spend_usd] * Change, Pressure ) )
+                    Response[slope]
+                        * LN ( 1 + DIVIDE ( Response[weekly_spend_usd] * Change, Pressure ) )
             ),
             Response[is_movable] = TRUE ()
         )
@@ -205,7 +219,8 @@ Python 3.11 or newer. The download is 37 MB.
 git clone https://github.com/VuHongVi/marketing-budget-allocation.git
 cd marketing-budget-allocation
 pip install -e ".[dev]"
-export DBT_PROJECT_DIR=dbt DBT_PROFILES_DIR=dbt     # PowerShell: $env:DBT_PROJECT_DIR = "dbt"; $env:DBT_PROFILES_DIR = "dbt"
+export DBT_PROJECT_DIR=dbt DBT_PROFILES_DIR=dbt
+# in PowerShell: $env:DBT_PROJECT_DIR = "dbt"; $env:DBT_PROFILES_DIR = "dbt"
 
 python ingestion/download.py && python ingestion/load_raw.py
 dbt build --exclude decision      # raw to star schema, with every test
