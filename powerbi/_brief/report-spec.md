@@ -59,7 +59,7 @@ Segoe UI. Headline 19 pt, card title 12 pt, body 9 to 10 pt, key figure 22 pt. B
 
 ## 8. Implementation notes
 
-- The Power BI files are written by a script and checked with `powerbi-report-author validate`: 0 errors, 0 warnings.
+- Pages and model are plain text (PBIR and TMDL). `powerbi-report-author validate` finds 0 errors and 0 warnings.
 - Every number on the pages was computed again from the Parquet tables with SQL, without DAX, for the default view and for several filters.
 - Filter pane hidden. Filters are on the page, where the reader can see them.
 - The layout below is read back from the finished report.

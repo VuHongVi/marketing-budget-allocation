@@ -228,7 +228,7 @@ python -m budget_allocation       # estimate, optimise, judge, results/metrics.j
 dbt build --select decision       # model output to decision tables, with every test
 ```
 
-**The report.** Open `powerbi/BudgetPlan.pbip` in Power BI Desktop and refresh. It reads the tables in `powerbi/data` from this repository over the web (choose *Anonymous* if asked). To use your own build, run `python -m budget_allocation.export` and set the parameter `DataFolder` to your local folder, with a backslash at the end.
+**The report.** Open `powerbi/BudgetPlan.pbip` in Power BI Desktop and refresh. It reads the tables in `powerbi/data` from this repository over the web. Power BI asks once for access: choose *Anonymous*. To use your own build, run `python -m budget_allocation.export` and set the parameter `DataFolder` to your local folder, with a backslash at the end.
 
 ## Repository
 
