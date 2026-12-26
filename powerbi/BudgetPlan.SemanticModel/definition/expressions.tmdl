@@ -5,8 +5,7 @@ expression DataFolder = "https://raw.githubusercontent.com/VuHongVi/marketing-bu
 	annotation PBI_ResultType = Text
 
 /// Reads one table from DataFolder, from disk or from the web.
-/// The web address starts at README.md because Power BI tests it on Connect, and GitHub has no page for a folder.
-/// It is the same address for every table, so Power BI asks for access once.
+/// Each table has its full address: Power BI tests the address on Connect, and GitHub has no page for a folder.
 expression LoadTable =
 		let
 		    Load = (name as text) as table =>
@@ -14,7 +13,7 @@ expression LoadTable =
 		            FileName = name & ".parquet",
 		            File =
 		                if Text.StartsWith(DataFolder, "http") then
-		                    Binary.Buffer(Web.Contents(DataFolder & "README.md", [RelativePath = "../" & FileName]))
+		                    Binary.Buffer(Web.Contents(DataFolder & FileName))
 		                else
 		                    File.Contents(DataFolder & FileName)
 		        in
