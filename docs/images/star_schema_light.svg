@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 517" width="920" height="517" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title>Star schema: 12 fact tables, 7 dimensions</title>
+<desc>Fact tables in rows, dimensions in columns, a dot for each of the 29 keys that dbt tests.</desc>
+<style>@media (prefers-reduced-motion: reduce) { .pulse { display: none } }</style>
+<rect x="1" y="56" width="918" height="134" rx="12" fill="#F3F6F9" stroke="#DAE1E9" stroke-width="1"/>
+<rect x="1" y="202" width="918" height="314" rx="12" fill="#E6F4F2" stroke="#12907F" stroke-width="1.2"/>
+<path d="M371.286 107H453.857" stroke="#8593A8" stroke-width="2"/>
+<path d="M371.286 137H536.429" stroke="#8593A8" stroke-width="2"/>
+<path d="M371.286 167H701.571" stroke="#8593A8" stroke-width="2"/>
+<path d="M371.286 253H701.571" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 283H453.857" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 313H701.571" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 343H701.571" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 373H784.143" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 403H866.714" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 433H784.143" stroke="#12907F" stroke-width="2"/>
+<path d="M371.286 493H536.429" stroke="#12907F" stroke-width="2"/>
+<text x="14" y="21" font-size="14.5" font-weight="600" fill="#16213A">12 fact tables, 7 dimensions</text>
+<circle cx="20" cy="36.5" r="5" fill="#526079"/>
+<text x="32" y="41" font-size="13" fill="#526079">one of 29 keys, each tested by dbt</text>
+<text x="371.286" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">brand</text>
+<text x="371.286" y="39" font-size="12.5" text-anchor="middle" fill="#526079">90 shops</text>
+<text x="453.857" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">date</text>
+<text x="453.857" y="39" font-size="12.5" text-anchor="middle" fill="#526079">2,192 days</text>
+<text x="536.429" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">territory</text>
+<text x="536.429" y="39" font-size="12.5" text-anchor="middle" fill="#526079">18 countries</text>
+<text x="619" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">channel</text>
+<text x="619" y="39" font-size="12.5" text-anchor="middle" fill="#526079">9 channels</text>
+<text x="701.571" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">channel group</text>
+<text x="701.571" y="39" font-size="12.5" text-anchor="middle" fill="#526079">5 groups</text>
+<text x="784.143" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">shift cap</text>
+<text x="784.143" y="39" font-size="12.5" text-anchor="middle" fill="#526079">6 caps</text>
+<text x="866.714" y="21" font-size="13" font-weight="600" text-anchor="middle" fill="#16213A">strategy</text>
+<text x="866.714" y="39" font-size="12.5" text-anchor="middle" fill="#526079">3 strategies</text>
+<text x="15" y="80" font-size="13.5" font-weight="600" fill="#16213A">Marts</text>
+<text x="58.045" y="80" font-size="13" fill="#526079">what happened, built from the raw file</text>
+<text x="15" y="111.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_sales_daily</text>
+<text x="316" y="111.5" font-size="12.5" text-anchor="end" fill="#526079">79,878 shop days</text>
+<circle cx="371.3" cy="107" r="6" fill="#526079"/>
+<circle cx="453.9" cy="107" r="6" fill="#526079"/>
+<circle cx="536.4" cy="107" r="2.2" fill="#CBD5E0"/>
+<circle cx="619" cy="107" r="2.2" fill="#CBD5E0"/>
+<circle cx="701.6" cy="107" r="2.2" fill="#CBD5E0"/>
+<circle cx="784.1" cy="107" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="107" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="141.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_geo_sales_daily</text>
+<text x="316" y="141.5" font-size="12.5" text-anchor="end" fill="#526079">31,581 shop-country days</text>
+<circle cx="371.3" cy="137" r="6" fill="#526079"/>
+<circle cx="453.9" cy="137" r="6" fill="#526079"/>
+<circle cx="536.4" cy="137" r="6" fill="#526079"/>
+<circle cx="619" cy="137" r="2.2" fill="#CBD5E0"/>
+<circle cx="701.6" cy="137" r="2.2" fill="#CBD5E0"/>
+<circle cx="784.1" cy="137" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="137" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="171.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_channel_daily</text>
+<text x="316" y="171.5" font-size="12.5" text-anchor="end" fill="#526079">262,510 shop-channel days</text>
+<circle cx="371.3" cy="167" r="6" fill="#526079"/>
+<circle cx="453.9" cy="167" r="6" fill="#526079"/>
+<circle cx="619" cy="167" r="6" fill="#526079"/>
+<circle cx="701.6" cy="167" r="6" fill="#526079"/>
+<circle cx="784.1" cy="167" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="167" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="226" font-size="13.5" font-weight="600" fill="#16213A">Decision</text>
+<text x="78.2275" y="226" font-size="13" fill="#526079">what the model found, handed back to dbt as Parquet</text>
+<text x="15" y="257.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_channel_switch</text>
+<text x="316" y="257.5" font-size="12.5" text-anchor="end" fill="#526079">188 switches</text>
+<circle cx="371.3" cy="253" r="6" fill="#12907F"/>
+<circle cx="453.9" cy="253" r="6" fill="#12907F"/>
+<circle cx="701.6" cy="253" r="6" fill="#12907F"/>
+<circle cx="784.1" cy="253" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="253" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="287.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_holdout_week</text>
+<text x="316" y="287.5" font-size="12.5" text-anchor="end" fill="#526079">720 forecast weeks</text>
+<circle cx="371.3" cy="283" r="6" fill="#12907F"/>
+<circle cx="453.9" cy="283" r="6" fill="#12907F"/>
+<circle cx="536.4" cy="283" r="2.2" fill="#CBD5E0"/>
+<circle cx="619" cy="283" r="2.2" fill="#CBD5E0"/>
+<circle cx="701.6" cy="283" r="2.2" fill="#CBD5E0"/>
+<circle cx="784.1" cy="283" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="283" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="317.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_channel_response</text>
+<text x="316" y="317.5" font-size="12.5" text-anchor="end" fill="#526079">301 effects</text>
+<circle cx="371.3" cy="313" r="6" fill="#12907F"/>
+<circle cx="701.6" cy="313" r="6" fill="#12907F"/>
+<circle cx="784.1" cy="313" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="313" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="347.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_response_draw</text>
+<text x="316" y="347.5" font-size="12.5" text-anchor="end" fill="#526079">96,000 effect versions</text>
+<circle cx="371.3" cy="343" r="6" fill="#12907F"/>
+<circle cx="701.6" cy="343" r="6" fill="#12907F"/>
+<circle cx="784.1" cy="343" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="343" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="377.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_budget_plan</text>
+<text x="316" y="377.5" font-size="12.5" text-anchor="end" fill="#526079">1,152 plan lines</text>
+<circle cx="371.3" cy="373" r="6" fill="#12907F"/>
+<circle cx="701.6" cy="373" r="6" fill="#12907F"/>
+<circle cx="784.1" cy="373" r="6" fill="#12907F"/>
+<circle cx="866.7" cy="373" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="407.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_plan_gain</text>
+<text x="316" y="407.5" font-size="12.5" text-anchor="end" fill="#526079">1,620 gains</text>
+<circle cx="371.3" cy="403" r="6" fill="#12907F"/>
+<circle cx="784.1" cy="403" r="6" fill="#12907F"/>
+<circle cx="866.7" cy="403" r="6" fill="#12907F"/>
+<text x="15" y="437.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_plan_gain_draw</text>
+<text x="316" y="437.5" font-size="12.5" text-anchor="end" fill="#526079">219,000 gain versions</text>
+<circle cx="371.3" cy="433" r="6" fill="#12907F"/>
+<circle cx="784.1" cy="433" r="6" fill="#12907F"/>
+<circle cx="866.7" cy="433" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="467.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_brand_baseline</text>
+<text x="316" y="467.5" font-size="12.5" text-anchor="end" fill="#526079">90 average weeks</text>
+<circle cx="371.3" cy="463" r="6" fill="#12907F"/>
+<circle cx="453.9" cy="463" r="2.2" fill="#CBD5E0"/>
+<circle cx="536.4" cy="463" r="2.2" fill="#CBD5E0"/>
+<circle cx="619" cy="463" r="2.2" fill="#CBD5E0"/>
+<circle cx="701.6" cy="463" r="2.2" fill="#CBD5E0"/>
+<circle cx="784.1" cy="463" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="463" r="2.2" fill="#CBD5E0"/>
+<text x="15" y="497.5" font-size="12.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" fill="#16213A">fct_geo_test_design</text>
+<text x="316" y="497.5" font-size="12.5" text-anchor="end" fill="#526079">72 test designs</text>
+<circle cx="371.3" cy="493" r="6" fill="#12907F"/>
+<circle cx="536.4" cy="493" r="6" fill="#12907F"/>
+<circle cx="619" cy="493" r="2.2" fill="#CBD5E0"/>
+<circle cx="701.6" cy="493" r="2.2" fill="#CBD5E0"/>
+<circle cx="784.1" cy="493" r="2.2" fill="#CBD5E0"/>
+<circle cx="866.7" cy="493" r="2.2" fill="#CBD5E0"/>
+</svg>

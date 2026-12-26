@@ -47,10 +47,12 @@ The [executive report](docs/executive_report.md) has the case on two pages.
 
 ## Architecture and data pipeline
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline_dark.svg">
   <img src="docs/images/pipeline_light.svg" width="100%" alt="Data pipeline. Python checks and loads the raw files. dbt builds staging, intermediate and mart tables in DuckDB. A Python model reads the star schema, estimates the effects, corrects them on 188 real switches, optimises the budget, judges it on unseen quarters and designs the next test. Its results go back to dbt as Parquet, where the decision tables are tested. Power BI shows them on 5 pages. GitHub Actions runs everything up to the decision tables on every change.">
 </picture>
+</p>
 
 The coloured loop is the part that matters. The model reads the star schema, and its results go back through dbt, so the plan is tested like every other table.
 
@@ -58,29 +60,14 @@ GitHub Actions runs all of it on every change, from the raw file to the decision
 
 ### The star schema
 
-```mermaid
----
-config:
-  er:
-    nodeSpacing: 24
-    rankSpacing: 150
-    minEntityHeight: 36
-    entityPadding: 10
----
-erDiagram
-    direction LR
-    dim_brand         ||--o{ fct_sales_daily      : "79,878 shop days"
-    dim_date          ||--o{ fct_sales_daily      : ""
-    dim_brand         ||--o{ fct_channel_daily    : "262,510 shop-channel days"
-    dim_date          ||--o{ fct_channel_daily    : ""
-    dim_channel       ||--o{ fct_channel_daily    : ""
-    dim_brand         ||--o{ fct_geo_sales_daily  : "31,581 shop-country days"
-    dim_territory     ||--o{ fct_geo_sales_daily  : ""
-    dim_brand         ||--o{ fct_channel_response : "301 effects"
-    dim_channel_group ||--o{ fct_channel_response : ""
-    dim_brand         ||--o{ fct_budget_plan      : "1,152 plan lines"
-    dim_channel_group ||--o{ fct_budget_plan      : ""
-```
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/star_schema_dark.svg">
+  <img src="docs/images/star_schema_light.svg" width="100%" alt="Star schema with 12 fact tables in rows and 7 dimensions in columns. A dot marks each of the 29 keys, and dbt tests every one. Three tables hold what happened: sales per shop and day, sales per shop, country and day, and spend per shop, channel and day. Nine tables hold what the model found, such as switches, effects, the budget plan and its gains. All twelve join to the brand dimension.">
+</picture>
+</p>
+
+What the model found joins to the same dimensions as what happened, so one page of the report can show the history of a shop and its plan together.
 
 Totals and countries are separate facts on purpose. The file repeats every sale in a country row, and adding both up counts it twice.
 
