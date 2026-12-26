@@ -1,0 +1,22 @@
+/// Horizontal axis of the profit curves in the simulator.
+table 'Spend Change'
+	lineageTag: 6ee2e7a9-d868-5461-940f-d566b15aa830
+
+	column Value
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: 0fa617b4-add3-59c9-85f7-36426eea5e50
+		summarizeBy: none
+		sourceColumn: [Value]
+		
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Spend Change' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( -50, 50, 5 ), "Value", DIVIDE ( [Value], 100 ) )

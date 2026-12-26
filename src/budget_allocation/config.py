@@ -16,7 +16,7 @@ GROUPS = ["search", "shopping_pmax", "meta", "display_video", "tiktok"]
 OPTIMISED = ["search", "shopping_pmax", "meta"]
 GROUP_NAMES = {
     "search": "Google Search",
-    "shopping_pmax": "Google Shopping + PMax",
+    "shopping_pmax": "Shopping + PMax",
     "meta": "Meta",
     "display_video": "Display + YouTube",
     "tiktok": "TikTok",

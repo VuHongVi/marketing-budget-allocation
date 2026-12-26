@@ -1,0 +1,77 @@
+/// Sales of each business per day, all countries together. Grain: business x day.
+table Sales
+	lineageTag: f40c7a9d-2fad-5ede-9142-a29f27dff31d
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: dd2da6ce-5e4b-568c-8fd8-44ef3a69ab10
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Day. Joins to dim_date.
+	column date_day
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 40c623f1-6c22-5637-bae3-3a102dfa178d
+		summarizeBy: none
+		sourceColumn: date_day
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Orders.
+	column orders
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f2ef8e71-d47f-5de8-acbe-562bc61c6c56
+		summarizeBy: none
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = User
+
+	/// First orders of new customers.
+	column new_orders
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 856e8088-82aa-5cb8-9e87-a63fef7cc418
+		summarizeBy: none
+		sourceColumn: new_orders
+
+		annotation SummarizationSetBy = User
+
+	/// Sales after discounts, in US dollars at the average rate of the month.
+	column net_sales_usd
+		dataType: double
+		isHidden
+		lineageTag: b62fa001-d63a-527a-ac46-93162c847d3c
+		summarizeBy: none
+		sourceColumn: net_sales_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Discounts given.
+	column discount_usd
+		dataType: double
+		isHidden
+		lineageTag: 57b9c2ea-c249-516a-9c52-e032a8797a06
+		summarizeBy: none
+		sourceColumn: discount_usd
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_sales_daily"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "date_day", "orders", "new_orders", "net_sales_usd", "discount_usd"})
+				in
+				    Kept

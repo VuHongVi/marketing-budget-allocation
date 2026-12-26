@@ -1,0 +1,75 @@
+/// Natural experiments: a business stopped or started one channel while the rest of its budget held still. Grain: one switch.
+table 'Channel Switch'
+	lineageTag: eba3e44b-cb18-55d5-90c3-14bd51258c25
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: c73b528a-15f4-5a9a-9cb1-c583284e7d4b
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// The channel that was switched. Joins to dim_channel_group.
+	column channel_group_key
+		dataType: string
+		isHidden
+		lineageTag: 6d911498-e2c2-5aea-8097-df119d4780fc
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// First week after the switch.
+	column switch_week_start_date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: abbe0436-0953-52fe-a401-222965c5ec4d
+		summarizeBy: none
+		sourceColumn: switch_week_start_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// off or on.
+	column Direction
+		dataType: string
+		lineageTag: 2b68bc9b-7522-5680-92d4-be60cd0d7b6a
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales in the 4 weeks after against the 4 weeks before, compared with other businesses in the same weeks.
+	column observed_change
+		dataType: double
+		isHidden
+		lineageTag: 0c545060-ec06-5068-a34c-ca6cc2ee7284
+		summarizeBy: none
+		sourceColumn: observed_change
+
+		annotation SummarizationSetBy = User
+
+	/// What the regression alone expected.
+	column regression_change
+		dataType: double
+		isHidden
+		lineageTag: 816ea4de-836b-51f1-b1f9-739b3bbee396
+		summarizeBy: none
+		sourceColumn: regression_change
+
+		annotation SummarizationSetBy = User
+
+	partition 'Channel Switch' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_channel_switch"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "channel_group_key", "switch_week_start_date", "direction", "observed_change", "regression_change"}),
+				    Renamed = Table.RenameColumns(Kept, {{"direction", "Direction"}})
+				in
+				    Renamed

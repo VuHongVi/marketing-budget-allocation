@@ -22,7 +22,7 @@ MANIFEST = ROOT / "dbt" / "target" / "manifest.json"
 TABLES = [
     "dim_brand", "dim_channel", "dim_channel_group", "dim_date", "dim_strategy", "dim_shift_cap",
     "fct_sales_daily", "fct_channel_daily", "fct_brand_baseline", "fct_channel_response",
-    "fct_response_draw", "fct_budget_plan", "fct_plan_gain", "fct_channel_switch",
+    "fct_response_draw", "fct_budget_plan", "fct_plan_gain", "fct_plan_gain_draw", "fct_channel_switch",
     "fct_geo_test_design", "dim_territory", "mart_portfolio_gain", "mart_switch_ratio",
     "mart_event_study", "mart_forecast_accuracy", "mart_order_reconciliation", "mart_data_quality_issue",
 ]  # fmt: skip
@@ -33,7 +33,8 @@ def export_tables() -> None:
     with duckdb.connect(str(DATABASE), read_only=True) as connection:
         for name in TABLES:
             path = (TARGET / f"{name}.parquet").as_posix()
-            connection.execute(f"copy marts.{name} to '{path}' (format parquet, compression zstd)")
+            query = f"from marts.{name} order by all"  # a fixed order: unchanged data gives an unchanged file
+            connection.execute(f"copy ({query}) to '{path}' (format parquet, compression zstd)")
 
 
 def label(kind: str, check: str, table: str, column: str = "") -> dict:

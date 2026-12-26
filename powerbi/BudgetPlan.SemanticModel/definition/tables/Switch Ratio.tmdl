@@ -1,0 +1,73 @@
+/// Observed effect of real switches divided by the effect the regression expected. Grain: channel group.
+table 'Switch Ratio'
+	lineageTag: 60aec535-8072-53a5-b830-cfc8d780abb1
+
+	/// Channel group. Joins to dim_channel_group.
+	column channel_group_key
+		dataType: string
+		isHidden
+		lineageTag: 6d8d8942-c734-5455-a53c-f105feb30f06
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Switches found.
+	column n_switches
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c731f017-9045-5cec-b666-fc1083863722
+		summarizeBy: none
+		sourceColumn: n_switches
+
+		annotation SummarizationSetBy = User
+
+	/// Ratio from this channel's switches alone.
+	column own_ratio
+		dataType: double
+		isHidden
+		lineageTag: 805905ea-ffac-5f37-8a60-d79ed3341949
+		summarizeBy: none
+		sourceColumn: own_ratio
+
+		annotation SummarizationSetBy = User
+
+	/// Ratio used in the model, after the channels borrow strength from each other.
+	column calibration_ratio
+		dataType: double
+		isHidden
+		lineageTag: dc6e9eb4-1017-5492-a4cf-7e2913acfd83
+		summarizeBy: none
+		sourceColumn: calibration_ratio
+
+		annotation SummarizationSetBy = User
+
+	/// Lower end of the 95% interval.
+	column ratio_low
+		dataType: double
+		isHidden
+		lineageTag: 65113f6e-5630-56df-b89a-650c919c20bb
+		summarizeBy: none
+		sourceColumn: ratio_low
+
+		annotation SummarizationSetBy = User
+
+	/// Upper end of the 95% interval.
+	column ratio_high
+		dataType: double
+		isHidden
+		lineageTag: c42023df-80af-5f17-8271-4a4338ced5c1
+		summarizeBy: none
+		sourceColumn: ratio_high
+
+		annotation SummarizationSetBy = User
+
+	partition 'Switch Ratio' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("mart_switch_ratio"),
+				    Kept = Table.SelectColumns(Source, {"channel_group_key", "n_switches", "own_ratio", "calibration_ratio", "ratio_low", "ratio_high"})
+				in
+				    Kept

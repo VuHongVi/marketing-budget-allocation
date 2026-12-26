@@ -1,0 +1,22 @@
+/// What-if: change of weekly Google Search spend. Not connected to any other table.
+table 'Search Change'
+	lineageTag: 1a7d4cdf-e655-51f3-86da-0ac03a0d6b76
+
+	column Value
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: ed945ddb-a3ac-56e2-863c-64930bb4f104
+		summarizeBy: none
+		sourceColumn: [Value]
+		
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Search Change' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( -50, 50, 5 ), "Value", DIVIDE ( [Value], 100 ) )

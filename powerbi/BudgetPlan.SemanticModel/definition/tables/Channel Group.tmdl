@@ -1,0 +1,72 @@
+/// The five groups the model works with. The reason for each grouping is in the seed.
+table 'Channel Group'
+	lineageTag: 6b83721a-3d94-5170-add9-20abdae89329
+
+	/// Key.
+	column channel_group_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: c5e6a8c7-ab1e-5610-80e9-fbd0be80fad9
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Name for reports.
+	column 'Channel Group'
+		dataType: string
+		lineageTag: 84cf5e6c-b2a5-5caa-94cc-4ac7cf91c858
+		summarizeBy: none
+		sourceColumn: Channel Group
+		sortByColumn: channel_group_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Whether the group mostly captures or creates demand.
+	column Role
+		dataType: string
+		lineageTag: 70790998-0407-5d60-bde8-e77a9142b3ae
+		summarizeBy: none
+		sourceColumn: Role
+
+		annotation SummarizationSetBy = User
+
+	/// True for the three groups with enough data to steer a budget.
+	column 'In Plan'
+		dataType: boolean
+		lineageTag: 5a96042a-0a9e-5353-873d-e5603b758919
+		summarizeBy: none
+		sourceColumn: In Plan
+
+		annotation SummarizationSetBy = User
+
+	/// Why these channels are one group.
+	column 'Grouping Reason'
+		dataType: string
+		lineageTag: cc9925ad-9073-5dac-b0d9-27e6e2663654
+		summarizeBy: none
+		sourceColumn: Grouping Reason
+
+		annotation SummarizationSetBy = User
+
+	/// Sort order.
+	column channel_group_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b33374dc-bfd5-5943-8382-ea61227d4799
+		summarizeBy: none
+		sourceColumn: channel_group_sort
+
+		annotation SummarizationSetBy = User
+
+	partition 'Channel Group' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_channel_group"),
+				    Kept = Table.SelectColumns(Source, {"channel_group_key", "channel_group_name", "demand_role", "is_optimised", "grouping_reason", "channel_group_sort"}),
+				    Renamed = Table.RenameColumns(Kept, {{"channel_group_name", "Channel Group"}, {"demand_role", "Role"}, {"is_optimised", "In Plan"}, {"grouping_reason", "Grouping Reason"}})
+				in
+				    Renamed

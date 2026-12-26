@@ -1,0 +1,76 @@
+/// Paid media per channel and day. Grain: business x day x channel, only days with any activity. Incremental: every run replaces the last 28 days, because platforms restate recent numbers.
+table 'Channel Spend'
+	lineageTag: 854b1c1b-775e-5c4a-bfcc-da16cff40279
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: 3e6c1117-f236-5b4c-9cdf-6e1c99cd53f0
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Day. Joins to dim_date.
+	column date_day
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 629da7ac-56b8-542e-a59a-575d2baec10a
+		summarizeBy: none
+		sourceColumn: date_day
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Channel. Joins to dim_channel.
+	column channel_key
+		dataType: string
+		isHidden
+		lineageTag: 2c56829b-96ed-5b7c-b5fa-a5bb662ec061
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = User
+
+	/// Spend in US dollars.
+	column spend_usd
+		dataType: double
+		isHidden
+		lineageTag: f547c1ac-9bc3-5d00-9581-ca0da5fb100f
+		summarizeBy: none
+		sourceColumn: spend_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Clicks reported by the platform.
+	column clicks
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 6292b65c-9633-5098-9d7d-d3c6132f48c1
+		summarizeBy: none
+		sourceColumn: clicks
+
+		annotation SummarizationSetBy = User
+
+	/// Clicks without spend, spend without clicks, or none.
+	column tracking_gap
+		dataType: string
+		isHidden
+		lineageTag: 7d822d10-08e8-5548-b9a7-efb6d0ce0b83
+		summarizeBy: none
+		sourceColumn: tracking_gap
+
+		annotation SummarizationSetBy = User
+
+	partition 'Channel Spend' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_channel_daily"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "date_day", "channel_key", "spend_usd", "clicks", "tracking_gap"})
+				in
+				    Kept

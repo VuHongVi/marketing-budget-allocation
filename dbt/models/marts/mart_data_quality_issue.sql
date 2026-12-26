@@ -22,7 +22,7 @@ issues as (
 
     select
         1 as issue_sort,
-        'Country rows repeat the brand total' as issue,
+        'Country rows repeat the total of the business' as issue,
         count(*) as n_affected,
         'daily rows' as unit,
         'Kept in a separate fact table and never added to the total' as treatment,
@@ -36,7 +36,7 @@ issues as (
         2,
         'One company reports through several accounts',
         count(*),
-        'brand ids',
+        'accounts',
         'Kept the account that covers most countries',
         'assert_no_duplicate_businesses_in_dim_brand'
     from {{ ref('int_brand_profile') }}
@@ -49,7 +49,7 @@ issues as (
         'Spend is empty, the channel was not in use',
         n_explained,
         'daily cells',
-        'Read as zero: never used, or outside the first and last spend day',
+        'Read as zero: never used, or outside the spend period',
         'classifies_every_empty_spend_cell'
     from cells
 

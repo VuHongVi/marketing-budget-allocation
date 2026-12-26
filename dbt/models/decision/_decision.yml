@@ -150,8 +150,8 @@ models:
 
   - name: fct_response_draw
     description: >
-      200 bootstrap versions of every movable effect, for live intervals in the simulator. Grain:
-      draw x business x channel group.
+      500 bootstrap versions of every movable effect, for live intervals in Power BI. Grain: draw x
+      business x channel group.
     config:
       contract:
         enforced: true
@@ -162,8 +162,7 @@ models:
     columns:
       - name: draw_number
         data_type: integer
-        description: >
-          1 to 200.
+        description: 1 to 500.
         data_tests: [not_null]
       - name: brand_key
         data_type: varchar
@@ -187,6 +186,53 @@ models:
         data_type: double
         description: Effect in this version, see fct_channel_response.
         data_tests: [not_null, non_negative]
+      - name: current_usd
+        data_type: double
+        description: Current weekly spend, repeated from fct_channel_response.
+        data_tests: [not_null, non_negative]
+      - name: scale_usd
+        data_type: double
+        description: Saturation scale, repeated from fct_channel_response.
+        data_tests: [not_null, non_negative]
+
+  - name: fct_plan_gain_draw
+    description: >
+      What the plan brings in each of the 500 versions, for live intervals over any group of businesses.
+      Grain: draw x business x cap.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [draw_number, brand_key, shift_cap_key]
+    columns:
+      - name: draw_number
+        data_type: integer
+        description: 1 to 500.
+        data_tests: [not_null]
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: shift_cap_key
+        data_type: integer
+        description: Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_shift_cap')"
+                field: shift_cap_key
+      - name: gain_usd
+        data_type: double
+        description: Extra net sales per week in this version.
+        data_tests: [not_null]
 
   - name: fct_budget_plan
     description: >

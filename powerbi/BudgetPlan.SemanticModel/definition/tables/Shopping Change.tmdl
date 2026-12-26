@@ -1,0 +1,22 @@
+/// What-if: change of weekly Google Shopping and Performance Max spend.
+table 'Shopping Change'
+	lineageTag: 81ae6aa6-ca7f-57af-806f-6d002adb83a2
+
+	column Value
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: 13c43029-d366-5baf-adcc-cfe3e8a74c9e
+		summarizeBy: none
+		sourceColumn: [Value]
+		
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Shopping Change' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( -50, 50, 5 ), "Value", DIVIDE ( [Value], 100 ) )

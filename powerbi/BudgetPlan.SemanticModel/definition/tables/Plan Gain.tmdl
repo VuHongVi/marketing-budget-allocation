@@ -1,0 +1,73 @@
+/// Extra weekly net sales per business. Grain: business x strategy x cap.
+table 'Plan Gain'
+	lineageTag: a0d623e2-e1d0-59ac-ba43-9baa1d7ff823
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: a2268236-2710-59e8-a4fa-9062fc932a9b
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Joins to dim_strategy.
+	column strategy_key
+		dataType: string
+		isHidden
+		lineageTag: 6b672638-382e-5814-8576-5a2e9095c82a
+		summarizeBy: none
+		sourceColumn: strategy_key
+
+		annotation SummarizationSetBy = User
+
+	/// Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+	column shift_cap_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2795228a-391d-5945-9acf-63a7c3cba005
+		summarizeBy: none
+		sourceColumn: shift_cap_key
+
+		annotation SummarizationSetBy = User
+
+	/// Expected extra net sales per week.
+	column weekly_gain_usd
+		dataType: double
+		isHidden
+		lineageTag: 021ef771-0f52-5d51-912a-ecab0aae9f5b
+		summarizeBy: none
+		sourceColumn: weekly_gain_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Lower end of the 95% interval.
+	column gain_low_usd
+		dataType: double
+		isHidden
+		lineageTag: 5d9f0133-8b5f-5f15-a69e-6b58f45d75bc
+		summarizeBy: none
+		sourceColumn: gain_low_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Upper end of the 95% interval.
+	column gain_high_usd
+		dataType: double
+		isHidden
+		lineageTag: 7dea4368-f8a1-5a1e-b2f7-38a7f5cd4dcf
+		summarizeBy: none
+		sourceColumn: gain_high_usd
+
+		annotation SummarizationSetBy = User
+
+	partition 'Plan Gain' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_plan_gain"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "strategy_key", "shift_cap_key", "weekly_gain_usd", "gain_low_usd", "gain_high_usd"})
+				in
+				    Kept

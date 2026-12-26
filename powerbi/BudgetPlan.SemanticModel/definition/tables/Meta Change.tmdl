@@ -1,0 +1,22 @@
+/// What-if: change of weekly Meta spend.
+table 'Meta Change'
+	lineageTag: d8ab7ff1-b1c5-56b5-93cb-916892eec8b0
+
+	column Value
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: 061e17af-5579-5307-9b89-db00e6fa8133
+		summarizeBy: none
+		sourceColumn: [Value]
+		
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Meta Change' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( -50, 50, 5 ), "Value", DIVIDE ( [Value], 100 ) )

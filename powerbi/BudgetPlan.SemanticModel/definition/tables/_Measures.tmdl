@@ -1,0 +1,1294 @@
+/// Home of every measure.
+table _Measures
+	lineageTag: aa49f164-c33e-536a-ab9d-8d9c218510ea
+
+	/// Businesses in the plan.
+	measure Businesses = COUNTROWS ( Business )
+		formatString: #,0
+		displayFolder: 1 Today
+		lineageTag: cc79ebec-8cd6-51da-9b89-957c2c39b9ca
+
+	/// Paid media in an average week of the last 52, all channels.
+	measure 'Weekly Spend' = SUM ( Baseline[weekly_spend_usd] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Today
+		lineageTag: b7aed34f-d40a-5b52-9b51-9f9f1c839055
+
+	/// Net sales in an average week of the last 52.
+	measure 'Weekly Net Sales' = SUM ( Baseline[weekly_net_sales_usd] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Today
+		lineageTag: 88c7fe42-e64b-5eff-9dd6-99dda6b17ec0
+
+	/// Net sales on the days in context.
+	measure 'Net Sales' = SUM ( Sales[net_sales_usd] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Today
+		lineageTag: ea1c41c1-c721-51d0-a5c4-59fba6e9ea63
+
+	/// Orders on the days in context.
+	measure Orders = SUM ( Sales[orders] )
+		formatString: #,0
+		displayFolder: 1 Today
+		lineageTag: f1752498-a189-5871-bd1c-caa5c06c8925
+
+	/// Paid media on the days in context.
+	measure 'Ad Spend' = SUM ( 'Channel Spend'[spend_usd] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Today
+		lineageTag: 640d481e-d67c-55b3-88b8-5c88b21720e5
+
+	/// All net sales divided by all paid media. Includes sales that advertising did not cause.
+	measure 'Net Sales per Ad Dollar' = DIVIDE ( [Net Sales], [Ad Spend] )
+		formatString: 0.00
+		displayFolder: 1 Today
+		lineageTag: d9ecf377-e375-5637-b8a7-88a14bce100f
+
+	/// Largest allowed change of a channel, in percent. 20 when nothing is selected.
+	measure 'Selected Cap' = SELECTEDVALUE ( 'Shift Cap'[shift_cap_key], 20 )
+		formatString: 0
+		displayFolder: 2 Plan
+		lineageTag: 6d8e441a-dd9a-59dc-ab0a-5af718964c1b
+
+	/// Change of weekly spend that the plan asks for.
+	measure 'Planned Change' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Budget Plan'[change_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: fa0363a7-9838-5232-bd25-c4b15b436a9a
+
+	/// Weekly spend under the plan, channels that the plan may change.
+	measure 'Planned Spend' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Budget Plan'[planned_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 8e35ecb1-98c6-5e1f-a050-fc204b45513a
+
+	/// Weekly spend today, channels that the plan may change.
+	measure 'Current Spend' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Budget Plan'[current_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: a82e6277-bbc6-52c8-8b56-fd7530cb3d2f
+
+	/// Spend added to channels that the plan raises.
+	measure Raised =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        SUMX ( 'Budget Plan', MAX ( 'Budget Plan'[change_usd], 0 ) ),
+			        'Shift Cap'[shift_cap_key] = Cap
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 63c4ce77-40a4-5065-96d2-35038ab0104a
+
+	/// Spend taken from channels that the plan cuts.
+	measure Cut =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        SUMX ( 'Budget Plan', MIN ( 'Budget Plan'[change_usd], 0 ) ),
+			        'Shift Cap'[shift_cap_key] = Cap
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 900dba38-423b-5a8e-965d-8b149b5c74bd
+
+	/// Weekly spend that changes channel. Total spend stays the same in every business.
+	measure 'Money Moved' = [Raised]
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 82d6da27-1fd8-59d6-bb2d-407b1b38e731
+
+	/// Weekly spend that changes channel, as a share of all paid media.
+	measure 'Money Moved Share' = DIVIDE ( [Money Moved], [Weekly Spend] )
+		formatString: 0.0%
+		displayFolder: 2 Plan
+		lineageTag: 8c594604-1df0-5d77-9bb1-ed100a747818
+
+	/// Businesses in which at least one channel changes.
+	measure 'Businesses Changed' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'Budget Plan'[brand_key] ),
+			        'Shift Cap'[shift_cap_key] = Cap,
+			        FILTER ( ALL ( 'Budget Plan'[change_usd] ), ABS ( 'Budget Plan'[change_usd] ) > 0.005 )
+			    ) + 0
+		formatString: #,0
+		displayFolder: 2 Plan
+		lineageTag: d5e591b8-37a0-5f05-bba7-b7cbd33c7853
+
+	/// Businesses that raise the channel in context.
+	measure 'Businesses Raising' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'Budget Plan'[brand_key] ),
+			        'Shift Cap'[shift_cap_key] = Cap,
+			        FILTER ( ALL ( 'Budget Plan'[change_usd] ), 'Budget Plan'[change_usd] > 0.005 )
+			    ) + 0
+		formatString: #,0
+		displayFolder: 2 Plan
+		lineageTag: 4702453f-c4e7-5177-b27c-6f14d22ff58c
+
+	/// Businesses that cut the channel in context.
+	measure 'Businesses Cutting' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'Budget Plan'[brand_key] ),
+			        'Shift Cap'[shift_cap_key] = Cap,
+			        FILTER ( ALL ( 'Budget Plan'[change_usd] ), 'Budget Plan'[change_usd] < -0.005 )
+			    ) + 0
+		formatString: #,0
+		displayFolder: 2 Plan
+		lineageTag: 41db266a-0ae0-5f16-945e-8df861f0b027
+
+	/// Expected extra net sales per week under the plan, at the same total spend.
+	measure 'Extra Sales' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Plan Gain'[weekly_gain_usd] ),
+			        Strategy[strategy_key] = "brand_plan",
+			        'Shift Cap'[shift_cap_key] = Cap
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: f4de6cba-2c22-5288-ae36-2907f046d863
+
+	/// Lower end of the 95% interval, from the 500 versions of the effects. Works for any group of businesses.
+	measure 'Extra Sales Low' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        PERCENTILEX.INC (
+			            VALUES ( 'Plan Gain Draw'[draw_number] ),
+			            CALCULATE ( SUM ( 'Plan Gain Draw'[gain_usd] ) ),
+			            0.025
+			        ),
+			        'Shift Cap'[shift_cap_key] = Cap
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 77569116-7fe2-57ee-864e-d0a697e86786
+
+	/// Upper end of the 95% interval, from the 500 versions of the effects.
+	measure 'Extra Sales High' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE (
+			        PERCENTILEX.INC (
+			            VALUES ( 'Plan Gain Draw'[draw_number] ),
+			            CALCULATE ( SUM ( 'Plan Gain Draw'[gain_usd] ) ),
+			            0.975
+			        ),
+			        'Shift Cap'[shift_cap_key] = Cap
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 2e3388e3-889d-561c-95bd-209304e09633
+
+	/// Expected extra net sales as a share of net sales.
+	measure 'Extra Sales Share' = DIVIDE ( [Extra Sales], [Weekly Net Sales] )
+		formatString: 0.00%
+		displayFolder: 2 Plan
+		lineageTag: c2bcb53a-0a1a-58c6-be0f-82fe8606c3ee
+
+	/// A year of extra net sales times the gross margin. Spend does not change, so nothing is subtracted.
+	measure 'Extra Profit per Year' = 52 * [Selected Margin] * [Extra Sales]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: edf37dcc-1307-5071-b6d8-a6150fcee377
+
+	/// Lower end of the 95% interval.
+	measure 'Extra Profit per Year Low' = 52 * [Selected Margin] * [Extra Sales Low]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: 5289f728-ce8b-5ff8-bf19-e37fdbbf0716
+
+	/// Upper end of the 95% interval.
+	measure 'Extra Profit per Year High' = 52 * [Selected Margin] * [Extra Sales High]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 2 Plan
+		lineageTag: d88109da-0021-51b0-8b01-f0c3dcb57222
+
+	/// Fewest businesses that together bring 80% of the expected gain.
+	measure 'Businesses for 80% of the Gain' =
+			VAR Gains = ADDCOLUMNS ( VALUES ( Business[brand_key] ), "@gain", [Extra Sales] )
+			VAR Target = 0.8 * SUMX ( Gains, [@gain] )
+			VAR Running =
+			    ADDCOLUMNS (
+			        Gains,
+			        "@before",
+			            VAR OwnGain = [@gain]
+			            RETURN SUMX ( FILTER ( Gains, [@gain] > OwnGain ), [@gain] )
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( Running, [@gain] > 0 && [@before] < Target ) )
+		formatString: #,0
+		displayFolder: 2 Plan
+		lineageTag: 409d9bc5-9080-58b9-a045-622188e93c50
+
+	/// Expected extra net sales per week for a strategy. All businesses together.
+	measure 'Strategy Gain' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Portfolio Gain'[weekly_gain_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 3 Plan against simple rules
+		lineageTag: be205419-9fd0-56a7-9889-9053f99d28fc
+
+	/// Lower end of the 95% interval.
+	measure 'Strategy Gain Low' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Portfolio Gain'[gain_low_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 3 Plan against simple rules
+		lineageTag: 86461fbf-5c94-5738-9467-b878445825b6
+
+	/// Upper end of the 95% interval.
+	measure 'Strategy Gain High' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Portfolio Gain'[gain_high_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 3 Plan against simple rules
+		lineageTag: eecc1f17-f78c-5a74-9439-46dc2d8919b1
+
+	/// Gain on quarters the plan has not seen, scored by a separate model per business.
+	measure 'Judged Gain' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Portfolio Gain'[unseen_gain_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 3 Plan against simple rules
+		lineageTag: 353a20e1-1fef-5fa7-b4d1-57f0a460c7ca
+
+	/// Lower end of the 95% interval.
+	measure 'Judged Gain Low' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Portfolio Gain'[unseen_low_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 3 Plan against simple rules
+		lineageTag: ec0b53a8-58e2-5452-ae57-105f6d8dbc2a
+
+	/// Upper end of the 95% interval.
+	measure 'Judged Gain High' =
+			VAR Cap = [Selected Cap]
+			RETURN
+			    CALCULATE ( SUM ( 'Portfolio Gain'[unseen_high_usd] ), 'Shift Cap'[shift_cap_key] = Cap )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 3 Plan against simple rules
+		lineageTag: ad3a94d9-df02-5b0f-a0ee-d782f1866f21
+
+	/// Gross margin from the slider. 40% when nothing is selected.
+	measure 'Selected Margin' = SELECTEDVALUE ( 'Gross Margin'[Value], 0.4 )
+		formatString: 0%
+		displayFolder: 4 Next dollar
+		lineageTag: e3e3f63e-a13a-5c51-a8a5-15dae47fc1b1
+
+	/// Net sales that an ad dollar must bring to pay for itself.
+	measure 'Break-even Return' = DIVIDE ( 1, [Selected Margin] )
+		formatString: \$#,0.00
+		displayFolder: 4 Next dollar
+		lineageTag: 77396163-3712-53db-bafa-c6d12ac0f89b
+
+	/// Net sales from the next dollar: the median business that uses the channel.
+	measure 'Next Dollar Return' = CALCULATE ( MEDIAN ( Response[marginal_roas] ), Response[is_movable] = TRUE () )
+		formatString: \$#,0.00
+		displayFolder: 4 Next dollar
+		lineageTag: fe93daf4-0ddc-55ee-a39b-fe09e499abdb
+
+	/// Share of the spend whose next dollar brings back less than it costs.
+	measure 'Spend Below Break-even' =
+			VAR BreakEven = [Break-even Return]
+			RETURN
+			    DIVIDE (
+			        CALCULATE (
+			            SUM ( Response[weekly_spend_usd] ),
+			            Response[is_movable] = TRUE (),
+			            Response[marginal_roas] < BreakEven
+			        ),
+			        CALCULATE ( SUM ( Response[weekly_spend_usd] ), Response[is_movable] = TRUE () )
+			    )
+		formatString: 0%
+		displayFolder: 4 Next dollar
+		lineageTag: e71d753b-8c7e-5fe1-a9f7-96a57daf7ae5
+
+	/// Google Search slider. 0% when nothing is selected.
+	measure 'Search Change Selected' = SELECTEDVALUE ( 'Search Change'[Value], 0 )
+		formatString: +0%;-0%;0%
+		displayFolder: 5 Simulator
+		lineageTag: a0db5cbc-9aaa-5e6b-8e26-01cea58c83f3
+
+	/// Google Shopping and PMax slider. 0% when nothing is selected.
+	measure 'Shopping Change Selected' = SELECTEDVALUE ( 'Shopping Change'[Value], 0 )
+		formatString: +0%;-0%;0%
+		displayFolder: 5 Simulator
+		lineageTag: 46b96fcc-9592-558e-9a31-627aba293929
+
+	/// Meta slider. 0% when nothing is selected.
+	measure 'Meta Change Selected' = SELECTEDVALUE ( 'Meta Change'[Value], 0 )
+		formatString: +0%;-0%;0%
+		displayFolder: 5 Simulator
+		lineageTag: 81e29c9f-fa0c-554f-ad98-3027f823f530
+
+	/// Change of weekly spend in this scenario. A channel changes only where it has at least 5% of the budget.
+	measure 'Simulated Spend Change' =
+			VAR Search = [Search Change Selected]
+			VAR Shopping = [Shopping Change Selected]
+			VAR Meta = [Meta Change Selected]
+			RETURN
+			    CALCULATE (
+			        SUMX (
+			            Response,
+			            Response[weekly_spend_usd]
+			                * SWITCH ( Response[channel_group_key], "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0 )
+			        ),
+			        Response[is_movable] = TRUE ()
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: d9832c20-b559-5686-94ad-393bf6dbecab
+
+	/// Extra net sales per week in this scenario. Same formula as the Python model: sales follow (1 + spend / scale) ^ slope in every channel.
+	measure 'Simulated Extra Sales' =
+			VAR Search = [Search Change Selected]
+			VAR Shopping = [Shopping Change Selected]
+			VAR Meta = [Meta Change Selected]
+			RETURN
+			    SUMX (
+			        VALUES ( Business[brand_key] ),
+			        VAR NetSales = CALCULATE ( SUM ( Baseline[weekly_net_sales_usd] ) )
+			        VAR Exponent =
+			            CALCULATE (
+			                SUMX (
+			                    Response,
+			                    VAR Change = SWITCH ( Response[channel_group_key], "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0 )
+			                    VAR Pressure = Response[scale_usd] + Response[weekly_spend_usd]
+			                    RETURN
+			                        Response[slope] * LN ( 1 + DIVIDE ( Response[weekly_spend_usd] * Change, Pressure ) )
+			                ),
+			                Response[is_movable] = TRUE ()
+			            )
+			        RETURN
+			            NetSales * ( EXP ( Exponent ) - 1 )
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: 7cf9f28d-8a6a-543a-b688-1e94ea4af9f8
+
+	/// The same scenario in one of the 500 versions of the effects. Needs one version in context.
+	measure 'Simulated Extra Sales in One Version' =
+			VAR Search = [Search Change Selected]
+			VAR Shopping = [Shopping Change Selected]
+			VAR Meta = [Meta Change Selected]
+			RETURN
+			    SUMX (
+			        VALUES ( Business[brand_key] ),
+			        VAR NetSales = CALCULATE ( SUM ( Baseline[weekly_net_sales_usd] ) )
+			        VAR Exponent =
+			            CALCULATE (
+			                SUMX (
+			                    'Response Draw',
+			                    VAR Change = SWITCH ( 'Response Draw'[channel_group_key], "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0 )
+			                    VAR Pressure = 'Response Draw'[scale_usd] + 'Response Draw'[current_usd]
+			                    RETURN
+			                        'Response Draw'[slope] * LN ( 1 + DIVIDE ( 'Response Draw'[current_usd] * Change, Pressure ) )
+			                )
+			            )
+			        RETURN
+			            NetSales * ( EXP ( Exponent ) - 1 )
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		isHidden
+		displayFolder: 5 Simulator
+		lineageTag: 613823fc-195f-5df4-b337-353f940e7b54
+
+	/// Lower end of the live 95% interval.
+	measure 'Simulated Extra Sales Low' = PERCENTILEX.INC ( VALUES ( 'Response Draw'[draw_number] ), [Simulated Extra Sales in One Version], 0.025 )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: aab32a79-e07a-506f-aaf6-72cd091c164c
+
+	/// Upper end of the live 95% interval.
+	measure 'Simulated Extra Sales High' = PERCENTILEX.INC ( VALUES ( 'Response Draw'[draw_number] ), [Simulated Extra Sales in One Version], 0.975 )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: e6c2793b-0135-5473-9486-dd72512538d2
+
+	/// Gross margin on the extra sales, minus the extra spend.
+	measure 'Simulated Profit' = [Selected Margin] * [Simulated Extra Sales] - [Simulated Spend Change]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: dc2bc54d-07ee-589d-be22-907e9d252a2f
+
+	/// Lower end of the live 95% interval.
+	measure 'Simulated Profit Low' = [Selected Margin] * [Simulated Extra Sales Low] - [Simulated Spend Change]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: 7ae49b50-11cc-51fc-923c-4473a1c181e6
+
+	/// Upper end of the live 95% interval.
+	measure 'Simulated Profit High' = [Selected Margin] * [Simulated Extra Sales High] - [Simulated Spend Change]
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: a475840d-a0d1-5af1-8687-6a913cab10d2
+
+	/// 1 when at least one slider has been moved.
+	measure 'Scenario Is Set' =
+			IF (
+			    [Search Change Selected] <> 0 || [Shopping Change Selected] <> 0 || [Meta Change Selected] <> 0,
+			    1,
+			    0
+			)
+		formatString: 0
+		isHidden
+		displayFolder: 5 Simulator
+		lineageTag: b270272a-efd3-5975-a74e-76202d84af8d
+
+	/// Share of the 500 versions in which the scenario earns more than it costs. Empty until a slider moves.
+	measure 'Chance of More Profit' =
+			VAR Cost = [Simulated Spend Change]
+			VAR Margin = [Selected Margin]
+			VAR Versions =
+			    ADDCOLUMNS (
+			        VALUES ( 'Response Draw'[draw_number] ),
+			        "@gain", [Simulated Extra Sales in One Version]
+			    )
+			RETURN
+			    IF (
+			        [Scenario Is Set] = 1,
+			        DIVIDE ( COUNTROWS ( FILTER ( Versions, Margin * [@gain] > Cost ) ) + 0, COUNTROWS ( Versions ) )
+			    )
+		formatString: 0%
+		displayFolder: 5 Simulator
+		lineageTag: 9911189c-8aa1-54a3-9354-b704ad5dea8f
+
+	/// Change of weekly profit when one channel changes by the percentage on the axis in every business and the others stay.
+	measure 'Profit Curve' =
+			VAR Change = SELECTEDVALUE ( 'Spend Change'[Value] )
+			VAR Margin = [Selected Margin]
+			RETURN
+			    CALCULATE (
+			        SUMX (
+			            Response,
+			            VAR Extra = Response[weekly_spend_usd] * Change
+			            VAR Pressure = Response[scale_usd] + Response[weekly_spend_usd]
+			            VAR Factor = EXP ( Response[slope] * LN ( 1 + DIVIDE ( Extra, Pressure ) ) )
+			            RETURN
+			                Margin * RELATED ( Baseline[weekly_net_sales_usd] ) * ( Factor - 1 ) - Extra
+			        ),
+			        Response[is_movable] = TRUE ()
+			    )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: dd9bb798-b5fd-5434-9da9-5aad4e73cf1b
+
+	/// The point on the profit curve that the slider is on.
+	measure 'Profit Curve at Selection' =
+			VAR Channel = SELECTEDVALUE ( 'Channel Group'[channel_group_key] )
+			VAR Selected =
+			    SWITCH (
+			        Channel,
+			        "search", [Search Change Selected],
+			        "shopping_pmax", [Shopping Change Selected],
+			        "meta", [Meta Change Selected]
+			    )
+			RETURN
+			    IF ( ROUND ( SELECTEDVALUE ( 'Spend Change'[Value] ) - Selected, 3 ) = 0, [Profit Curve] )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 5 Simulator
+		lineageTag: d2d5d472-464a-5dee-b72d-6722cddb2499
+
+	/// Net sales from the next dollar once the scenario is in place: the median business. Uses the sales level after the change.
+	measure 'Next Dollar Return After' =
+			VAR Search = [Search Change Selected]
+			VAR Shopping = [Shopping Change Selected]
+			VAR Meta = [Meta Change Selected]
+			RETURN
+			    CALCULATE (
+			        MEDIANX (
+			            Response,
+			            VAR Shop = Response[brand_key]
+			            VAR Change = SWITCH ( Response[channel_group_key], "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0 )
+			            VAR Exponent =
+			                SUMX (
+			                    FILTER ( ALL ( Response ), Response[brand_key] = Shop && Response[is_movable] ),
+			                    VAR ChannelChange = SWITCH ( Response[channel_group_key], "search", Search, "shopping_pmax", Shopping, "meta", Meta, 0 )
+			                    RETURN
+			                        Response[slope] * LN ( 1 + DIVIDE ( Response[weekly_spend_usd] * ChannelChange, Response[scale_usd] + Response[weekly_spend_usd] ) )
+			                )
+			            RETURN
+			                DIVIDE (
+			                    Response[slope] * RELATED ( Baseline[weekly_net_sales_usd] ) * EXP ( Exponent ),
+			                    Response[scale_usd] + Response[weekly_spend_usd] * ( 1 + Change )
+			                )
+			        ),
+			        Response[is_movable] = TRUE ()
+			    )
+		formatString: \$#,0.00
+		displayFolder: 5 Simulator
+		lineageTag: 7f7ad0b7-4c57-52c4-969b-dbb75569e22b
+
+	/// Average change of net sales against the weeks before the switch, 172 real switches.
+	measure 'Sales Change after the Switch' = AVERAGE ( 'Event Study'[sales_change] )
+		formatString: +0%;-0%;0%
+		displayFolder: 6 Evidence
+		lineageTag: a0a6234a-4916-55ff-99ab-fe5a9e129db4
+
+	/// Lower end of the 95% interval.
+	measure 'Sales Change Low' = AVERAGE ( 'Event Study'[change_low] )
+		formatString: +0%;-0%;0%
+		displayFolder: 6 Evidence
+		lineageTag: fbbe7719-bcfa-5055-9312-3872fdef5f85
+
+	/// Upper end of the 95% interval.
+	measure 'Sales Change High' = AVERAGE ( 'Event Study'[change_high] )
+		formatString: +0%;-0%;0%
+		displayFolder: 6 Evidence
+		lineageTag: bd23fd03-5469-529b-bba2-61111844fc70
+
+	/// Average of the seven full weeks after the switch.
+	measure 'Average Change, Weeks 1 to 7' =
+			CALCULATE (
+			    AVERAGE ( 'Event Study'[sales_change] ),
+			    'Event Study'[Weeks from the Switch] >= 1,
+			    'Event Study'[Weeks from the Switch] <= 7
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6 Evidence
+		lineageTag: 2e6e9875-935d-52e0-81b6-14795c517f37
+
+	/// Times a business switched a channel on or off.
+	measure Switches = SUM ( 'Switch Ratio'[n_switches] )
+		formatString: #,0
+		displayFolder: 6 Evidence
+		lineageTag: 2bfcec9d-395c-5ee1-ba37-ac0273c7d97e
+
+	/// Effect seen at real switches, as a share of the effect that ordinary regression claims.
+	measure 'Share Confirmed by Switches' = SUM ( 'Switch Ratio'[calibration_ratio] )
+		formatString: 0%
+		displayFolder: 6 Evidence
+		lineageTag: 9c8cd222-e8e9-54ce-88b7-95c19e9e042a
+
+	/// Lower end of the 95% interval.
+	measure 'Share Confirmed Low' = SUM ( 'Switch Ratio'[ratio_low] )
+		formatString: 0%
+		displayFolder: 6 Evidence
+		lineageTag: eac2a664-44be-5201-8cd4-e2cfd30c18fe
+
+	/// Upper end of the 95% interval.
+	measure 'Share Confirmed High' = SUM ( 'Switch Ratio'[ratio_high] )
+		formatString: 0%
+		displayFolder: 6 Evidence
+		lineageTag: 55878993-7fc4-5338-bd72-97a3aced003d
+
+	/// Typical error on 720 business-weeks that no model had seen.
+	measure 'Forecast Miss' = SUM ( 'Forecast Check'[median_ape] )
+		formatString: 0%
+		displayFolder: 6 Evidence
+		lineageTag: 1b9b768f-12e0-5d8d-8c33-b210c3e51756
+
+	/// Chance that the test sees the expected drop (power at 5% significance).
+	measure 'Chance to Detect' = MAX ( 'Geo Test'[power] )
+		formatString: 0%
+		displayFolder: 7 Next test
+		lineageTag: 7d75bd47-e771-54c3-aa0b-2c9f8b702b78
+
+	/// Drop in sales that the test would detect 80% of the time.
+	measure 'Smallest Drop It Can See' = MIN ( 'Geo Test'[minimum_detectable_drop] )
+		formatString: 0%
+		displayFolder: 7 Next test
+		lineageTag: eec1514b-f839-5a11-a0fd-c35f01ffc7da
+
+	/// Drop that the model expects when Meta stops in the test country.
+	measure 'Expected Drop' = MAX ( 'Geo Test'[expected_drop] )
+		formatString: 0%
+		displayFolder: 7 Next test
+		lineageTag: 33990e20-a054-5b50-8ab9-5d49fe0ab055
+
+	/// Weekly Meta spend that the test switches off.
+	measure 'Meta Spend Paused' = MAX ( 'Geo Test'[weekly_meta_spend_usd] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 7 Next test
+		lineageTag: 31010135-0551-566a-bc0a-1e9657eded35
+
+	/// Net sales that may be lost per week of the test.
+	measure 'Sales at Risk' = MAX ( 'Geo Test'[weekly_sales_at_risk_usd] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 7 Next test
+		lineageTag: d0c9ae4d-6df2-55c5-8603-490db239ca7e
+
+	/// Designs with at least an 80% chance to see the expected drop.
+	measure 'Tests That Can Work' = CALCULATE ( COUNTROWS ( 'Geo Test' ), 'Geo Test'[power] >= 0.8 ) + 0
+		formatString: #,0
+		displayFolder: 7 Next test
+		lineageTag: fd777ce4-f6ba-5a75-973c-9c8bc35e3fce
+
+	/// Orders in the file, minus what is counted twice.
+	measure 'Orders by Step' = SUM ( 'Order Step'[orders] )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: 2d52d17d-c8e5-530d-9435-a69917dfb53e
+
+	/// Sum of the order column over every row.
+	measure 'Orders in the File' = CALCULATE ( SUM ( 'Order Step'[orders] ), 'Order Step'[step_sort] = 1 )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: 7f04307a-e144-5d1c-8d72-2934ad23226f
+
+	/// Orders after country rows and duplicate accounts are taken out.
+	measure 'Orders That Happened' = CALCULATE ( SUM ( 'Order Step'[orders] ), 'Order Step'[step_sort] = 4 )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: 07566ab7-f4b4-5bd2-a7e6-402fa1043d41
+
+	/// How much a plain sum of the file overstates orders.
+	measure Overcount = DIVIDE ( [Orders in the File], [Orders That Happened] ) - 1
+		formatString: +0%;-0%;0%
+		displayFolder: 8 Data quality
+		lineageTag: 9ae65a7b-e27e-5921-b4d5-7e83946d02e6
+
+	/// dbt tests in the last run on GitHub.
+	measure Tests = COUNTROWS ( 'dbt Test' )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: 909f8a86-461f-5c8c-820a-5352ddcaaa7e
+
+	/// dbt tests that passed in the last run on GitHub.
+	measure 'Tests Passed' = CALCULATE ( COUNTROWS ( 'dbt Test' ), 'dbt Test'[Result] = "pass" ) + 0
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: a207a6d5-19b2-5794-a52e-9115353cf2b7
+
+	/// Rows, cells or accounts with the issue.
+	measure Affected = SUM ( 'Data Issue'[n_affected] )
+		formatString: #,0
+		displayFolder: 8 Data quality
+		lineageTag: cdb1ca80-2da7-520a-8bc2-9324bc9595df
+
+	/// Answer on the Decision page.
+	measure 'Decision Answer' =
+			VAR Changed = [Businesses Changed]
+			RETURN
+			    IF (
+			        Changed = 0,
+			        "The plan changes nothing for this selection.",
+			        "Move " & FORMAT ( [Money Moved], "$#,0" ) & " a week between channels in " & Changed & " of " & [Businesses]
+			            & " businesses. Expected result: " & FORMAT ( [Extra Sales], "$#,0" ) & " more net sales a week, at the same total spend."
+			    )
+		displayFolder: Text\Decision
+		lineageTag: a2e93013-7976-588f-aaaf-47ce93e2edbd
+
+	/// Second line on the Decision page.
+	measure 'Decision Detail' = "No channel changes by more than " & [Selected Cap] & "%, and no business spends more than today. The interval is computed live from 500 versions of the model."
+		displayFolder: Text\Decision
+		lineageTag: af564779-3dd0-54a8-a708-80b13ca0bc6a
+
+	/// Interval under the expected gain.
+	measure 'Extra Sales Note' = "95% interval " & FORMAT ( [Extra Sales Low], "$#,0,.0K" ) & " to " & FORMAT ( [Extra Sales High], "$#,0,.0K" )
+		displayFolder: Text\Decision
+		lineageTag: 7cc461bf-bbd2-551d-8045-7a45e3a03985
+
+	/// Context for the money that changes channel.
+	measure 'Money Moved Note' = FORMAT ( [Money Moved Share], "0.0%" ) & " of all paid media, total unchanged"
+		displayFolder: Text\Decision
+		lineageTag: a3c1b97c-6819-5bda-9f51-b6e2445ce7fe
+
+	/// Context for the number of businesses that change.
+	measure 'Businesses Note' = [Businesses for 80% of the Gain] & " of them bring 80% of the gain"
+		displayFolder: Text\Decision
+		lineageTag: add6618d-3c04-559f-b877-a59d345ff4f8
+
+	/// Interval and assumption under the yearly profit.
+	measure 'Extra Profit Note' =
+			FORMAT ( [Extra Profit per Year Low], "$#,0,,.00M" ) & " to " & FORMAT ( [Extra Profit per Year High], "$#,0,,.00M" )
+			    & " at a " & FORMAT ( [Selected Margin], "0%" ) & " margin"
+		displayFolder: Text\Decision
+		lineageTag: 250b012a-b3c2-5f0e-80d5-cb38f5f9b91b
+
+	/// Title of the plan table.
+	measure 'Plan Table Title' =
+			VAR Few = [Businesses for 80% of the Gain]
+			RETURN
+			    Few & IF ( Few = 1, " business brings", " businesses bring" ) & " 80% of the expected gain"
+		displayFolder: Text\Decision
+		lineageTag: a88a44d6-b560-57e3-b5e3-86b9f43ff433
+
+	/// Title of the channel chart.
+	measure 'Channel Title' =
+			VAR Net =
+			    ADDCOLUMNS (
+			        FILTER ( ALL ( 'Channel Group'[Channel Group], 'Channel Group'[channel_group_sort] ), NOT ISBLANK ( [Planned Change] ) ),
+			        "@change", [Planned Change]
+			    )
+			VAR Up = TOPN ( 1, Net, [@change], DESC )
+			VAR Down = TOPN ( 1, Net, [@change], ASC )
+			RETURN
+			    IF (
+			        MAXX ( Up, [@change] ) < 1,
+			        "No channel changes",
+			        "Net: " & MAXX ( Up, 'Channel Group'[Channel Group] ) & " " & FORMAT ( MAXX ( Up, [@change] ), "+$#,0,.0K;-$#,0,.0K" ) & ", "
+			            & MAXX ( Down, 'Channel Group'[Channel Group] ) & " " & FORMAT ( MAXX ( Down, [@change] ), "+$#,0,.0K;-$#,0,.0K" )
+			    )
+		displayFolder: Text\Decision
+		lineageTag: ea66e9d2-8806-5f00-96c7-0ee7ab2f99f9
+
+	/// Title of the strategy chart.
+	measure 'Strategy Title' =
+			VAR Proven = FILTER ( ALL ( Strategy[strategy_key], Strategy[Strategy], Strategy[strategy_sort] ), [Strategy Gain Low] > 0 )
+			VAR Winners = COUNTROWS ( Proven ) + 0
+			RETURN
+			    SWITCH (
+			        Winners,
+			        0, "No option clearly beats today",
+			        1, "Only one option clearly beats today",
+			        Winners & " options clearly beat today"
+			    )
+		displayFolder: Text\Decision
+		lineageTag: 5ba6595d-04f7-56b8-88ee-5b56444a285c
+
+	/// Teal for the recommended plan, grey for the rest.
+	measure 'Strategy Colour' = IF ( SELECTEDVALUE ( Strategy[strategy_key] ) = "brand_plan", "#12907F", "#A9B0BC" )
+		displayFolder: Text\Decision
+		lineageTag: 586c5332-72a4-5b91-a472-bdc2df47c4fc
+
+	/// Change of weekly Google Search spend in the plan.
+	measure 'Search in Plan' = CALCULATE ( [Planned Change], 'Channel Group'[channel_group_key] = "search" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Decision
+		lineageTag: 522927a2-c096-5b59-a70b-934acef8bb5e
+
+	/// Change of weekly Google Shopping and Performance Max spend in the plan.
+	measure 'Shopping in Plan' = CALCULATE ( [Planned Change], 'Channel Group'[channel_group_key] = "shopping_pmax" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Decision
+		lineageTag: 3d9790ad-daf6-5a95-9321-86320ac233fa
+
+	/// Change of weekly Meta spend in the plan.
+	measure 'Meta in Plan' = CALCULATE ( [Planned Change], 'Channel Group'[channel_group_key] = "meta" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Decision
+		lineageTag: 614437e2-3e8f-586b-b299-74a85d4a2213
+
+	/// Interval of the extra sales as a small picture. Dot: estimate. Line: 95% interval. Grey: zero.
+	measure 'Gain Interval' =
+			VAR Low = [Extra Sales Low]
+			VAR High = [Extra Sales High]
+			VAR Gain = [Extra Sales]
+			VAR AxisLow = MINX ( ALLSELECTED ( Business[Business] ), [Extra Sales Low] )
+			VAR AxisHigh = MAXX ( ALLSELECTED ( Business[Business] ), [Extra Sales High] )
+			VAR Scale = DIVIDE ( 86, AxisHigh - AxisLow )
+			VAR XZero = 5 - AxisLow * Scale
+			VAR XLow = XZero + Low * Scale
+			VAR XHigh = XZero + High * Scale
+			VAR XGain = XZero + Gain * Scale
+			RETURN
+			    IF (
+			        Gain > 0,
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='18' viewBox='0 0 96 18'>"
+			            & "<line x1='" & FORMAT ( XZero, "0.0" ) & "' x2='" & FORMAT ( XZero, "0.0" ) & "' y1='1' y2='17' stroke='%23A9B0BC' stroke-width='1'/>"
+			            & "<line x1='" & FORMAT ( XLow, "0.0" ) & "' x2='" & FORMAT ( XHigh, "0.0" ) & "' y1='9' y2='9' stroke='%2312907F' stroke-width='2' stroke-opacity='0.45'/>"
+			            & "<circle cx='" & FORMAT ( XGain, "0.0" ) & "' cy='9' r='4' fill='%2312907F'/></svg>"
+			    )
+		displayFolder: Text\Decision
+		lineageTag: c64415f9-824d-540c-997f-a28f3cafbe56
+		dataCategory: ImageUrl
+
+	/// Alternative text of the small interval picture.
+	measure 'Gain Interval in Words' = "Expected " & FORMAT ( [Extra Sales], "$#,0" ) & ", 95% interval " & FORMAT ( [Extra Sales Low], "$#,0" ) & " to " & FORMAT ( [Extra Sales High], "$#,0" )
+		displayFolder: Text\Decision
+		lineageTag: 35fce7fa-2c11-570c-8a8a-e25ad7ddb211
+
+	/// Answer on the Simulator page.
+	measure 'Simulator Answer' =
+			VAR Moves =
+			    FILTER (
+			        { ( "Google Search", [Search Change Selected] ), ( "Shopping + PMax", [Shopping Change Selected] ), ( "Meta", [Meta Change Selected] ) },
+			        [Value2] <> 0
+			    )
+			VAR Scenario = CONCATENATEX ( Moves, [Value1] & " " & FORMAT ( [Value2], "+0%;-0%" ), ", " )
+			RETURN
+			    IF (
+			        [Scenario Is Set] = 0,
+			        "Move a slider to see what a channel change does to sales and profit.",
+			        Scenario & " in every business: net sales change by " & FORMAT ( [Simulated Extra Sales], "+$#,0;-$#,0;$0" ) & " a week and profit by "
+			            & FORMAT ( [Simulated Profit], "+$#,0;-$#,0;$0" ) & ". Profit rises in " & FORMAT ( [Chance of More Profit], "0%" ) & " of the model versions."
+			    )
+		displayFolder: Text\Simulator
+		lineageTag: d9908d4c-68c8-5507-b67f-dc894783e982
+
+	/// How to read the simulator.
+	measure 'Simulator Detail' = "Moving money between channels is the safer reading. A change of total spend leans on the full size of the effect, which is an upper bound."
+		displayFolder: Text\Simulator
+		lineageTag: 3dab353c-d2ee-5575-84f0-4349cdb4f85a
+
+	/// Context for the change of spend.
+	measure 'Simulated Spend Note' =
+			VAR Share = DIVIDE ( [Simulated Spend Change], [Weekly Spend] )
+			RETURN
+			    IF ( [Scenario Is Set] = 0, "no slider moved yet", FORMAT ( Share, "+0.0%;-0.0%;0.0%" ) & " of all paid media" )
+		displayFolder: Text\Simulator
+		lineageTag: 6e4b4049-4170-5872-a512-e46dc7c15dfc
+
+	/// Live interval under the simulated sales.
+	measure 'Simulated Sales Note' =
+			IF (
+			    [Scenario Is Set] = 0,
+			    "no slider moved yet",
+			    "95% interval " & FORMAT ( [Simulated Extra Sales Low], "$#,0,.0K" ) & " to " & FORMAT ( [Simulated Extra Sales High], "$#,0,.0K" )
+			)
+		displayFolder: Text\Simulator
+		lineageTag: 5bb99023-e0bc-59ee-bc60-9267929c7f8e
+
+	/// Live interval under the simulated profit.
+	measure 'Simulated Profit Note' =
+			IF (
+			    [Scenario Is Set] = 0,
+			    "no slider moved yet",
+			    "95% interval " & FORMAT ( [Simulated Profit Low], "$#,0,.0K" ) & " to " & FORMAT ( [Simulated Profit High], "$#,0,.0K" )
+			)
+		displayFolder: Text\Simulator
+		lineageTag: bf59ca9b-5c15-5946-8dad-6658d4c21468
+
+	/// Reads the chance of more profit as a decision.
+	measure 'Chance Note' =
+			SWITCH (
+			    TRUE (),
+			    [Scenario Is Set] = 0, "no slider moved yet",
+			    [Chance of More Profit] >= 0.95, "a safe step in the model",
+			    [Chance of More Profit] >= 0.8, "likely, worth a test",
+			    [Chance of More Profit] > 0.2, "too uncertain to act on",
+			    "likely to cost money"
+			)
+		displayFolder: Text\Simulator
+		lineageTag: 9e8e5b03-d4b1-5d19-abf2-6cb24745d8dc
+
+	/// Title of the profit curves.
+	measure 'Curve Title' =
+			VAR Margin = [Selected Margin]
+			VAR SearchGain = CALCULATE ( [Profit if Search Changes], 'Spend Change'[Value] = 0.1 )
+			VAR ShoppingGain = CALCULATE ( [Profit if Shopping Changes], 'Spend Change'[Value] = 0.1 )
+			VAR MetaGain = CALCULATE ( [Profit if Meta Changes], 'Spend Change'[Value] = 0.1 )
+			VAR Better =
+			    FILTER (
+			        { ( 1, "Google Search", SearchGain ), ( 2, "Shopping + PMax", ShoppingGain ), ( 3, "Meta", MetaGain ) },
+			        [Value3] > 0
+			    )
+			VAR Pays = CONCATENATEX ( Better, [Value2], " and ", [Value1] )
+			RETURN
+			    IF ( Pays = "", "Spending more pays in no channel", "Spending more pays in " & Pays ) & " at a " & FORMAT ( Margin, "0%" ) & " margin"
+		displayFolder: Text\Simulator
+		lineageTag: 84eac960-69e3-593d-9d25-7212e2f4c345
+
+	/// Title of the next-dollar chart.
+	measure 'Next Dollar Title' = "An ad dollar must bring back " & FORMAT ( [Break-even Return], "$0.00" ) & " to pay for itself"
+		displayFolder: Text\Simulator
+		lineageTag: 4c1c1f97-1aec-5956-adce-5748942c6209
+
+	/// Title of the chart of winners and losers.
+	measure 'Winners Title' =
+			VAR Shops =
+			    CALCULATETABLE ( ADDCOLUMNS ( VALUES ( Business[brand_key] ), "@profit", [Simulated Profit] ), REMOVEFILTERS ( Business[Business] ) )
+			VAR Up = COUNTROWS ( FILTER ( Shops, [@profit] > 1 ) ) + 0
+			VAR Down = COUNTROWS ( FILTER ( Shops, [@profit] < -1 ) ) + 0
+			RETURN
+			    IF ( [Scenario Is Set] = 0, "Who gains and who loses", "The same change helps " & Up & " businesses and hurts " & Down )
+		displayFolder: Text\Simulator
+		lineageTag: 8ad44b70-ac53-584a-887b-ecd6a6af8b6e
+
+	/// Picks the businesses that the scenario changes most.
+	measure 'Simulated Profit Size' = ABS ( [Simulated Profit] )
+		formatString: #,0
+		isHidden
+		displayFolder: Text\Simulator
+		lineageTag: 734c2bd6-44ce-5ba5-bbf4-0c5309b9ffb9
+
+	/// Teal for a gain, rust for a loss.
+	measure 'Profit Colour' = IF ( [Simulated Profit] < 0, "#C4572E", "#12907F" )
+		displayFolder: Text\Simulator
+		lineageTag: f85e9bcd-5d12-5c4e-b657-2de0a815de8a
+
+	/// Change of weekly profit when only this channel changes, by the percentage on the axis.
+	measure 'Profit if Search Changes' = CALCULATE ( [Profit Curve], 'Channel Group'[channel_group_key] = "search" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Simulator
+		lineageTag: 2f3b647e-69ec-50a9-a969-bf25a56f534f
+
+	/// Change of weekly profit when only this channel changes, by the percentage on the axis.
+	measure 'Profit if Shopping Changes' = CALCULATE ( [Profit Curve], 'Channel Group'[channel_group_key] = "shopping_pmax" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Simulator
+		lineageTag: bf56a909-16a6-56fb-9d1c-4b76061a6fda
+
+	/// Change of weekly profit when only this channel changes, by the percentage on the axis.
+	measure 'Profit if Meta Changes' = CALCULATE ( [Profit Curve], 'Channel Group'[channel_group_key] = "meta" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Simulator
+		lineageTag: becedaf5-7686-5d7d-a885-4b76536e7208
+
+	/// Where the slider of this channel stands on its curve.
+	measure 'Search Now' = CALCULATE ( [Profit Curve at Selection], 'Channel Group'[channel_group_key] = "search" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Simulator
+		lineageTag: d63ff713-751b-5f26-9fe8-024c1b57197e
+
+	/// Where the slider of this channel stands on its curve.
+	measure 'Shopping Now' = CALCULATE ( [Profit Curve at Selection], 'Channel Group'[channel_group_key] = "shopping_pmax" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Simulator
+		lineageTag: f59efdb5-a196-556f-a458-9c6450264076
+
+	/// Where the slider of this channel stands on its curve.
+	measure 'Meta Now' = CALCULATE ( [Profit Curve at Selection], 'Channel Group'[channel_group_key] = "meta" )
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: Text\Simulator
+		lineageTag: db811758-7d77-5b12-913d-8b19d4cd1235
+
+	/// Answer on the Evidence page.
+	measure 'Evidence Answer' =
+			"When a channel really was switched on or off, sales moved " & FORMAT ( MINX ( ALL ( 'Switch Ratio' ), 'Switch Ratio'[calibration_ratio] ), "0%" )
+			    & " to " & FORMAT ( MAXX ( ALL ( 'Switch Ratio' ), 'Switch Ratio'[calibration_ratio] ), "0%" )
+			    & " as much as ordinary regression claims. The plan uses only that part."
+		displayFolder: Text\Evidence
+		lineageTag: d4c78d0e-fa2c-5de8-9a80-590a036aef7c
+
+	/// Second line on the Evidence page.
+	measure 'Evidence Detail' =
+			[Switches] & " real switches in " & DISTINCTCOUNT ( 'Channel Switch'[brand_key] )
+			    & " businesses set the size of the effects. Sales already dip in the week before a switch, so read the effects as upper bounds."
+		displayFolder: Text\Evidence
+		lineageTag: e95283fd-b3e5-571c-a339-2d99d690551a
+
+	/// Title of the event study.
+	measure 'Event Title' = "1. Net sales run " & FORMAT ( - [Average Change, Weeks 1 to 7], "0%" ) & " lower while a channel is off"
+		displayFolder: Text\Evidence
+		lineageTag: 5a731feb-1656-5ada-a5bd-abb639684eea
+
+	/// Title of the calibration chart.
+	measure 'Ratio Title' = "2. Real switches point to a smaller effect than regression"
+		displayFolder: Text\Evidence
+		lineageTag: df9ff773-f4bd-5321-a291-b8ba2bd2f3b8
+
+	/// Title of the forecast chart.
+	measure 'Forecast Title' =
+			"3. The model misses by " & FORMAT ( MINX ( ALL ( 'Forecast Check' ), 'Forecast Check'[median_ape] ), "0%" ) & ", last weeks' average by "
+			    & FORMAT ( MAXX ( ALL ( 'Forecast Check' ), 'Forecast Check'[median_ape] ), "0%" )
+		displayFolder: Text\Evidence
+		lineageTag: 1894aa37-e60d-5e9b-9be2-3cb56144f3a0
+
+	/// Teal for the model in use, grey for the rest.
+	measure 'Forecast Colour' = IF ( SELECTEDVALUE ( 'Forecast Check'[model_sort] ) = MAXX ( ALL ( 'Forecast Check' ), 'Forecast Check'[model_sort] ), "#12907F", "#A9B0BC" )
+		displayFolder: Text\Evidence
+		lineageTag: c3111181-289a-51e9-83d4-4335efe4e62d
+
+	/// Title of the independent check.
+	measure 'Judge Title' =
+			VAR Low = CALCULATE ( [Judged Gain Low], Strategy[strategy_key] = "brand_plan" )
+			RETURN
+			    IF ( Low > 0, "4. A separate model finds the gain on unseen quarters too", "4. On unseen quarters the gain is not certain" )
+		displayFolder: Text\Evidence
+		lineageTag: fcf5d15e-2330-5b45-b7e5-a865425d52e1
+
+	/// Length of the test from the tiles. 4 weeks when nothing is selected.
+	measure 'Selected Weeks' = SELECTEDVALUE ( 'Geo Test'[Test Weeks], 4 )
+		formatString: 0
+		displayFolder: Text\Next test
+		lineageTag: 2fccfbd4-7ca8-587b-85f2-39471e74e108
+
+	/// Chance that the best design sees the expected drop.
+	measure 'Best Chance' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, 'Geo Test'[power] )
+		formatString: 0%
+		displayFolder: Text\Next test
+		lineageTag: d2f00219-a8c1-5716-84f5-28c1ee166f61
+
+	/// Drop that the model expects in the best design.
+	measure 'Best Expected Drop' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, 'Geo Test'[expected_drop] )
+		formatString: 0%
+		displayFolder: Text\Next test
+		lineageTag: 42d20aa4-7c92-58c4-a63b-f92bf06f71ea
+
+	/// Smallest drop that the best design can see, 80% of the time.
+	measure 'Best Smallest Drop' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, 'Geo Test'[minimum_detectable_drop] )
+		formatString: 0%
+		displayFolder: Text\Next test
+		lineageTag: 4a0f1626-671a-582a-96fe-b58db7220307
+
+	/// Weekly Meta spend that the best design switches off.
+	measure 'Best Spend Paused' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, 'Geo Test'[weekly_meta_spend_usd] )
+		formatString: \$#,0
+		displayFolder: Text\Next test
+		lineageTag: b616c043-a253-5741-b6bc-408120c66a31
+
+	/// Net sales a week that the best design may cost.
+	measure 'Best Sales at Risk' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, 'Geo Test'[weekly_sales_at_risk_usd] )
+		formatString: \$#,0
+		displayFolder: Text\Next test
+		lineageTag: eacd2928-becf-57d9-a547-1f5d6f3e719a
+
+	/// Business of the best design.
+	measure 'Best Test Business' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, RELATED ( Business[Business] ) )
+		displayFolder: Text\Next test
+		lineageTag: e026f7a5-ee44-5de5-a3c0-b416a644ff42
+
+	/// Country of the best design.
+	measure 'Best Test Country' =
+			VAR Weeks = [Selected Weeks]
+			VAR Best =
+			    TOPN (
+			        1,
+			        CALCULATETABLE ( 'Geo Test', 'Geo Test'[Test Weeks] = Weeks ),
+			        'Geo Test'[power], DESC,
+			        'Geo Test'[weekly_sales_at_risk_usd], ASC
+			    )
+			RETURN
+			    MAXX ( Best, RELATED ( Country[Country] ) )
+		displayFolder: Text\Next test
+		lineageTag: 4dc12591-cd4b-5331-b78b-83e3c1dabe22
+
+	/// Answer on the Next test page.
+	measure 'Test Answer' =
+			IF (
+			    [Best Chance] >= 0.8,
+			    "Switch Meta off for " & [Best Test Business] & " in the " & [Best Test Country] & " for " & [Selected Weeks] & " weeks: a "
+			        & FORMAT ( [Best Chance], "0%" ) & " chance to see the expected " & FORMAT ( [Best Expected Drop], "0%" ) & " drop in sales.",
+			    "No design has an 80% chance to see the expected drop in " & [Selected Weeks] & " weeks."
+			)
+		displayFolder: Text\Next test
+		lineageTag: e52248c5-9bf1-522e-b440-d7f8539015de
+
+	/// How the test works.
+	measure 'Test Detail' = "The same shop keeps Meta running in its other country, and that country shows what would have happened. Meta holds most of the money, so it is tested first."
+		displayFolder: Text\Next test
+		lineageTag: 23f79cc8-76cd-51d3-b0b5-ace15ea9fea5
+
+	/// Context for the chance to detect.
+	measure 'Best Chance Note' = "80% is the usual minimum"
+		displayFolder: Text\Next test
+		lineageTag: a97d9170-22ae-515a-8e6f-fa0c40178d48
+
+	/// Context for the smallest drop.
+	measure 'Best Drop Note' = "the model expects " & FORMAT ( [Best Expected Drop], "0%" )
+		displayFolder: Text\Next test
+		lineageTag: 4c252b84-eca6-5913-a266-10f2cb14219e
+
+	/// Context for the paused spend.
+	measure 'Best Spend Note' = FORMAT ( DIVIDE ( [Best Spend Paused], [Weekly Spend] ), "0.0%" ) & " of all paid media"
+		displayFolder: Text\Next test
+		lineageTag: d6f41144-6219-5d1a-9bbd-4f2527d3d74b
+
+	/// Context for the sales at risk.
+	measure 'Best Risk Note' = FORMAT ( DIVIDE ( [Best Sales at Risk], [Weekly Net Sales] ), "0.0%" ) & " of net sales of all businesses"
+		displayFolder: Text\Next test
+		lineageTag: 9358d55f-ba21-5d7f-81eb-1abbc5189e1e
+
+	/// Title of the test chart.
+	measure 'Test Bars Title' =
+			VAR Weeks = [Selected Weeks]
+			VAR Shops =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( 'Geo Test'[brand_key] ), 'Geo Test'[Test Weeks] = Weeks ),
+			        "@expected", CALCULATE ( MAX ( 'Geo Test'[expected_drop] ), 'Geo Test'[Test Weeks] = Weeks ),
+			        "@smallest", CALCULATE ( MIN ( 'Geo Test'[minimum_detectable_drop] ), 'Geo Test'[Test Weeks] = Weeks )
+			    )
+			VAR Works = COUNTROWS ( FILTER ( Shops, [@expected] > [@smallest] ) ) + 0
+			RETURN
+			    "In " & Works & " of " & COUNTROWS ( Shops ) & " businesses the expected drop is large enough to see"
+		displayFolder: Text\Next test
+		lineageTag: fa26c0b5-72d1-5721-8120-4c458be0d5eb
+
+	/// Title of the design table.
+	measure 'Test Table Title' = "All " & [Selected Weeks] & "-week designs, best first"
+		displayFolder: Text\Next test
+		lineageTag: 001a752f-adae-5716-8314-a16136a0da91
+
+	/// Answer on the Data quality page.
+	measure 'Data Answer' =
+			"Adding up the file overstates orders by " & FORMAT ( [Overcount], "0%" ) & ". The plan uses the " & FORMAT ( [Orders That Happened], "#,0,,.0" )
+			    & " million orders that happened, and " & [Tests Passed] & " of " & [Tests] & " tests pass."
+		displayFolder: Text\Data quality
+		lineageTag: 97bd8b44-8aa6-5626-b09f-b68dc9750aa0
+
+	/// Why the plain sum is wrong.
+	measure 'Data Detail' = "Country rows repeat the total of each business, and one company reports through several accounts. Both are taken out before anything is counted."
+		displayFolder: Text\Data quality
+		lineageTag: ca0d3d09-b381-5edd-b993-9bbd4419f32f
+
+	/// Title of the order bridge.
+	measure 'Orders Title' = FORMAT ( [Orders in the File] - [Orders That Happened], "#,0,,.0" ) & " million orders in the file are counted twice"
+		displayFolder: Text\Data quality
+		lineageTag: 5f13173e-74e1-509f-82c4-b639dabb811e
+
+	/// Title of the issue table.
+	measure 'Issue Title' = COUNTROWS ( ALL ( 'Data Issue' ) ) & " known issues, each with a rule and a test that guards it"
+		displayFolder: Text\Data quality
+		lineageTag: 4c463ef5-8736-5c6b-b843-a83e4624c4dc
+
+	/// Title of the test chart.
+	measure 'Test Result Title' =
+			VAR Failed = COUNTROWS ( ALL ( 'dbt Test' ) ) - CALCULATE ( [Tests Passed], ALL ( 'dbt Test' ) )
+			RETURN
+			    IF ( Failed = 0, "All " & COUNTROWS ( ALL ( 'dbt Test' ) ) & " dbt tests passed in the last run on GitHub", Failed & " dbt tests did not pass in the last run on GitHub" )
+		displayFolder: Text\Data quality
+		lineageTag: 12d57279-6d07-53e3-8484-33cf44c35385
+
+	/// Answer on the Business page.
+	measure 'Business Answer' =
+			VAR Shop = SELECTEDVALUE ( Business[Business], "All businesses" )
+			VAR Moves =
+			    FILTER (
+			        ADDCOLUMNS ( ALL ( 'Channel Group'[Channel Group], 'Channel Group'[channel_group_sort] ), "@change", [Planned Change] ),
+			        ABS ( [@change] ) > 0.5
+			    )
+			VAR Words = CONCATENATEX ( Moves, 'Channel Group'[Channel Group] & " " & FORMAT ( [@change], "+$#,0;-$#,0;$0" ), ", ", [@change], DESC )
+			RETURN
+			    Shop & ": "
+			        & IF (
+			            Words = "",
+			            "the plan changes nothing here.",
+			            Words & " a week. Expected result: " & FORMAT ( [Extra Sales], "$#,0" ) & " more net sales a week."
+			        )
+		displayFolder: Text\Business
+		lineageTag: 0f84d133-0669-532f-8e0f-779582e6abf7
+
+	/// Second line on the Business page.
+	measure 'Business Detail' =
+			IF (
+			    HASONEVALUE ( Business[brand_key] ),
+			    SELECTEDVALUE ( Business[Category] ) & ", main country " & SELECTEDVALUE ( Business[Main Country] ) & ", net sales "
+			        & LOWER ( SELECTEDVALUE ( Business[Size] ) ) & " a year. Largest change per channel " & [Selected Cap] & "%.",
+			    "Right-click a business on the Decision page and choose Drill through."
+			)
+		displayFolder: Text\Business
+		lineageTag: 8dbe7351-5edd-52af-bdf7-fd960f4fc12b
+
+	/// Context for weekly net sales.
+	measure 'Business Sales Note' = FORMAT ( DIVIDE ( [Weekly Net Sales], [Weekly Spend] ), "0.0" ) & " net sales per ad dollar"
+		displayFolder: Text\Business
+		lineageTag: 146f091c-2242-5460-8562-dd8255558e27
+
+	/// Context for weekly spend.
+	measure 'Business Spend Note' = "average week of the last 52"
+		displayFolder: Text\Business
+		lineageTag: 157e4fb2-c6d2-51c7-b403-570dffd0731b
+
+	/// Lower end of the 95% interval of the next dollar. For one business.
+	measure 'Next Dollar Low' = CALCULATE ( MEDIAN ( Response[marginal_roas_low] ), Response[is_movable] = TRUE () )
+		formatString: \$#,0.00
+		displayFolder: Text\Business
+		lineageTag: 0d0d0efd-119f-5cc4-a484-f2e41c4e66a1
+
+	/// Upper end of the 95% interval of the next dollar. For one business.
+	measure 'Next Dollar High' = CALCULATE ( MEDIAN ( Response[marginal_roas_high] ), Response[is_movable] = TRUE () )
+		formatString: \$#,0.00
+		displayFolder: Text\Business
+		lineageTag: 508689f4-34bf-5c86-b1dd-ba3798152296
+
+	/// Ad spend of months that the data covers from the first to the last day. A month that is cut off stays empty.
+	measure 'Ad Spend, Full Months' =
+			IF (
+			    EOMONTH ( MIN ( 'Date'[Date] ), -1 ) + 1 >= MIN ( Business[First Day] ) && EOMONTH ( MAX ( 'Date'[Date] ), 0 ) <= MAX ( Business[Last Day] ),
+			    [Ad Spend]
+			)
+		formatString: \$#,0
+		displayFolder: Text\Business
+		lineageTag: 85bf07f3-ecc9-571d-9cf3-fdce5cbae018
+
+	/// Net sales of months that the data covers from the first to the last day. A month that is cut off stays empty.
+	measure 'Net Sales, Full Months' =
+			IF (
+			    EOMONTH ( MIN ( 'Date'[Date] ), -1 ) + 1 >= MIN ( Business[First Day] ) && EOMONTH ( MAX ( 'Date'[Date] ), 0 ) <= MAX ( Business[Last Day] ),
+			    [Net Sales]
+			)
+		formatString: \$#,0
+		displayFolder: Text\Business
+		lineageTag: ca71650a-5fca-52e2-907d-4f262e180cfa
+
+	/// Title of the return chart on the Business page.
+	measure 'Business Return Title' = "Next dollar against the break-even of " & FORMAT ( [Break-even Return], "$0.00" )
+		displayFolder: Text\Business
+		lineageTag: cfe1a43d-c639-593a-aef5-44ce38b583a3
+
+	column _
+		dataType: string
+		isHidden
+		lineageTag: 5344d749-a954-597e-a55c-8fed9f251f56
+		summarizeBy: none
+		sourceColumn: [_]
+
+	partition _Measures = calculated
+		mode: import
+		source =
+				ROW ( "_", BLANK () )

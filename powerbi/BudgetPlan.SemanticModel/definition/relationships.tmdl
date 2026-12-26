@@ -1,0 +1,110 @@
+relationship 173723f6-2026-50e3-91be-a3b2b60f0373
+	fromColumn: Sales.brand_key
+	toColumn: Business.brand_key
+
+relationship dc700b83-43d9-5df4-9421-4e09208b6af1
+	fromColumn: 'Channel Spend'.brand_key
+	toColumn: Business.brand_key
+
+relationship 5326a390-d7f6-5cc2-b44d-cfc610ccf327
+	fromColumn: Response.brand_key
+	toColumn: Business.brand_key
+
+relationship a41bd57c-b1c2-5392-90c8-46da27344071
+	fromColumn: 'Response Draw'.brand_key
+	toColumn: Business.brand_key
+
+relationship 8183e4b9-4f46-57f1-8bca-3ce1d987091c
+	fromColumn: 'Budget Plan'.brand_key
+	toColumn: Business.brand_key
+
+relationship f5f774e7-f465-5184-b858-da44c82e3798
+	fromColumn: 'Plan Gain'.brand_key
+	toColumn: Business.brand_key
+
+relationship 02831a5a-2658-5167-9e6a-989ec241996d
+	fromColumn: 'Plan Gain Draw'.brand_key
+	toColumn: Business.brand_key
+
+relationship d6b72a20-edfe-5ef2-a35f-005bdbc809d7
+	fromColumn: 'Channel Switch'.brand_key
+	toColumn: Business.brand_key
+
+relationship 2cef087b-e990-5a65-9627-62ebeb9cc893
+	fromColumn: 'Geo Test'.brand_key
+	toColumn: Business.brand_key
+
+relationship 058b2a9c-bd23-5a54-83b9-77731b9dc7c3
+	fromCardinality: one
+	crossFilteringBehavior: bothDirections
+	fromColumn: Baseline.brand_key
+	toColumn: Business.brand_key
+
+relationship b033f8de-a0e2-568c-bede-2d708ecbf34f
+	fromColumn: Sales.date_day
+	toColumn: Date.Date
+
+relationship 18cba612-5273-54b4-a990-1bb4c5d00b94
+	fromColumn: 'Channel Spend'.date_day
+	toColumn: Date.Date
+
+relationship ff47d19f-d009-5d61-bfc8-990e10fbd9f1
+	fromColumn: 'Channel Switch'.switch_week_start_date
+	toColumn: Date.Date
+
+relationship 4f7f46a7-3936-529d-ab62-6dc88dc459c6
+	fromColumn: 'Channel Spend'.channel_key
+	toColumn: Channel.channel_key
+
+relationship 72b17319-ae1a-5dca-ac94-9480f33a9122
+	fromColumn: Channel.channel_group_key
+	toColumn: 'Channel Group'.channel_group_key
+
+relationship 809051e0-44c8-5250-a4eb-499a55ca8086
+	fromColumn: Response.channel_group_key
+	toColumn: 'Channel Group'.channel_group_key
+
+relationship 69c51c15-8439-57bb-a149-65aa4a3f090f
+	fromColumn: 'Response Draw'.channel_group_key
+	toColumn: 'Channel Group'.channel_group_key
+
+relationship b418fe08-1f86-59ca-a2f4-8f52be4c5aa3
+	fromColumn: 'Budget Plan'.channel_group_key
+	toColumn: 'Channel Group'.channel_group_key
+
+relationship 3bbb540d-b389-5e95-90e8-e86b7722be2f
+	fromColumn: 'Channel Switch'.channel_group_key
+	toColumn: 'Channel Group'.channel_group_key
+
+relationship 943509ff-c5cb-5624-9263-09367d8938ee
+	fromColumn: 'Switch Ratio'.channel_group_key
+	toColumn: 'Channel Group'.channel_group_key
+
+relationship 856c784f-0292-534e-a742-59e8c4ad8d84
+	fromColumn: 'Budget Plan'.shift_cap_key
+	toColumn: 'Shift Cap'.shift_cap_key
+
+relationship 4f38b6e2-1694-576e-b2ba-406c25536658
+	fromColumn: 'Plan Gain'.shift_cap_key
+	toColumn: 'Shift Cap'.shift_cap_key
+
+relationship 3fa14ad3-02b0-56a6-b18e-a24023e02cdd
+	fromColumn: 'Plan Gain Draw'.shift_cap_key
+	toColumn: 'Shift Cap'.shift_cap_key
+
+relationship 106eccb8-54ed-57c2-aae4-6fa8f45aa5af
+	fromColumn: 'Portfolio Gain'.shift_cap_key
+	toColumn: 'Shift Cap'.shift_cap_key
+
+relationship a83d0798-9395-5358-9821-c791606907fc
+	fromColumn: 'Plan Gain'.strategy_key
+	toColumn: Strategy.strategy_key
+
+relationship 16546607-d68f-57ef-88d3-64ceccecb51f
+	fromColumn: 'Portfolio Gain'.strategy_key
+	toColumn: Strategy.strategy_key
+
+relationship 96fec55b-70a4-5ed2-ba16-4aada0ab3149
+	fromColumn: 'Geo Test'.territory_key
+	toColumn: Country.territory_key
+

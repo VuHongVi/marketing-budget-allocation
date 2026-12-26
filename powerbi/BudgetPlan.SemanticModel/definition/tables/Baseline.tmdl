@@ -1,0 +1,66 @@
+/// The average week that each decision starts from. Grain: business.
+table Baseline
+	lineageTag: e653d4bb-120b-5ffe-a956-f0ac76f6426c
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 691fa38e-de47-5af1-a92e-0c42ded46c27
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// First week of the 52-week average.
+	column planning_start_date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: cce68975-04e8-5236-877b-3e10e823f188
+		summarizeBy: none
+		sourceColumn: planning_start_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Orders per week.
+	column weekly_orders
+		dataType: double
+		isHidden
+		lineageTag: 428945bf-15a8-57d2-accd-f0859608fe71
+		summarizeBy: none
+		sourceColumn: weekly_orders
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales per week.
+	column weekly_net_sales_usd
+		dataType: double
+		isHidden
+		lineageTag: 9e2fcc27-11d6-51cb-8310-2b3d05f96c73
+		summarizeBy: none
+		sourceColumn: weekly_net_sales_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Paid media spend per week, all channels.
+	column weekly_spend_usd
+		dataType: double
+		isHidden
+		lineageTag: deb8c7b0-3415-5804-af8a-17b10afde0a2
+		summarizeBy: none
+		sourceColumn: weekly_spend_usd
+
+		annotation SummarizationSetBy = User
+
+	partition Baseline = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_brand_baseline"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "planning_start_date", "weekly_orders", "weekly_net_sales_usd", "weekly_spend_usd"})
+				in
+				    Kept

@@ -1,0 +1,102 @@
+/// One row per day from the first to the last calendar year in the data.
+table Date
+	lineageTag: df62b5b0-f1e8-55c4-9531-f75426b9e23e
+	dataCategory: Time
+
+	/// Calendar day.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: ade4319d-5139-59ee-ab02-e81c41f85b51
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Monday of the week.
+	column Week
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 251ca554-cb32-5f43-9f41-d2a18dac0192
+		summarizeBy: none
+		sourceColumn: Week
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// First day of the month.
+	column Month
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 463a0c4e-04c7-5e11-897c-5ce3c9bde108
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// For example 'Nov 2023'.
+	column 'Month Label'
+		dataType: string
+		lineageTag: 6f6898e0-8df3-5a2c-8ab9-be2d9b803060
+		summarizeBy: none
+		sourceColumn: Month Label
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	/// First day of the quarter.
+	column Quarter
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 1d857ba9-d172-55b4-9d71-83ced402cb0c
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// For example '2023 Q4'.
+	column 'Quarter Label'
+		dataType: string
+		lineageTag: 9218815d-621a-5314-b537-12c7844703e0
+		summarizeBy: none
+		sourceColumn: Quarter Label
+		sortByColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	/// Year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: fcacad7f-b533-5c8c-82b3-cd4a37294649
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	/// November and December.
+	column 'Peak Season'
+		dataType: boolean
+		lineageTag: 8814ea2c-6b0b-59db-95a2-d026561b7f4a
+		summarizeBy: none
+		sourceColumn: Peak Season
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_date"),
+				    Kept = Table.SelectColumns(Source, {"date_day", "week_start_date", "month_start_date", "month_label", "quarter_start_date", "quarter_label", "calendar_year", "is_peak_season"}),
+				    Renamed = Table.RenameColumns(Kept, {{"date_day", "Date"}, {"week_start_date", "Week"}, {"month_start_date", "Month"}, {"month_label", "Month Label"}, {"quarter_start_date", "Quarter"}, {"quarter_label", "Quarter Label"}, {"calendar_year", "Year"}, {"is_peak_season", "Peak Season"}})
+				in
+				    Renamed

@@ -1,0 +1,54 @@
+/// Forecast error on the last 8 weeks of every business, which no model had seen. Grain: candidate model.
+table 'Forecast Check'
+	lineageTag: 58a159bc-bfc7-5f9c-9893-3c9f7e68bde7
+
+	/// Name for reports.
+	column Forecast
+		dataType: string
+		lineageTag: dc40e03e-e4e3-5182-8e53-4765eea6678c
+		summarizeBy: none
+		sourceColumn: Forecast
+		sortByColumn: model_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Sort order, from simple to complex.
+	column model_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 7018404e-c9ba-5343-93eb-28c5c1e51545
+		summarizeBy: none
+		sourceColumn: model_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Median absolute percentage error.
+	column median_ape
+		dataType: double
+		isHidden
+		lineageTag: 292b35dc-2ac3-5fe9-9fed-deb18fbeb309
+		summarizeBy: none
+		sourceColumn: median_ape
+
+		annotation SummarizationSetBy = User
+
+	/// Share of businesses where the model beats 'same as the last 8 weeks'.
+	column share_brands_better_than_naive
+		dataType: double
+		isHidden
+		lineageTag: 313f8840-a2be-5e43-8031-2f5d9fef1273
+		summarizeBy: none
+		sourceColumn: share_brands_better_than_naive
+
+		annotation SummarizationSetBy = User
+
+	partition 'Forecast Check' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("mart_forecast_accuracy"),
+				    Kept = Table.SelectColumns(Source, {"model_name", "model_sort", "median_ape", "share_brands_better_than_naive"}),
+				    Renamed = Table.RenameColumns(Kept, {{"model_name", "Forecast"}})
+				in
+				    Renamed

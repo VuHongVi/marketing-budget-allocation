@@ -1,0 +1,113 @@
+/// Extra weekly net sales of all businesses together, from the model and from an independent judge on unseen quarters. Grain: strategy x cap.
+table 'Portfolio Gain'
+	lineageTag: a367f954-3d87-5c29-9fb4-33d64a2cc53e
+
+	/// Joins to dim_strategy.
+	column strategy_key
+		dataType: string
+		isHidden
+		lineageTag: b0e6813b-e3d2-50f0-bf52-e62583f1c20f
+		summarizeBy: none
+		sourceColumn: strategy_key
+
+		annotation SummarizationSetBy = User
+
+	/// Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+	column shift_cap_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0c28555c-1278-5023-885b-16980852e40d
+		summarizeBy: none
+		sourceColumn: shift_cap_key
+
+		annotation SummarizationSetBy = User
+
+	/// Money that changes channel per week.
+	column weekly_moved_usd
+		dataType: double
+		isHidden
+		lineageTag: e20b18ef-7b44-5511-9e0b-bbfd71ba1e15
+		summarizeBy: none
+		sourceColumn: weekly_moved_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Expected extra net sales per week.
+	column weekly_gain_usd
+		dataType: double
+		isHidden
+		lineageTag: 1368af44-9ca0-5334-aa4e-6cba4165a231
+		summarizeBy: none
+		sourceColumn: weekly_gain_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Lower end of the 95% interval.
+	column gain_low_usd
+		dataType: double
+		isHidden
+		lineageTag: 22a8be25-19e1-5b2f-8873-385777bb29c9
+		summarizeBy: none
+		sourceColumn: gain_low_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Upper end of the 95% interval.
+	column gain_high_usd
+		dataType: double
+		isHidden
+		lineageTag: f5539458-71f6-5cf1-a472-a9cf26cc3432
+		summarizeBy: none
+		sourceColumn: gain_high_usd
+
+		annotation SummarizationSetBy = User
+
+	/// The same plan type chosen on half of the quarters and judged on the other half by separate regressions per business.
+	column unseen_gain_usd
+		dataType: double
+		isHidden
+		lineageTag: 28cee348-cbdf-5eb3-9c3a-db96d761be02
+		summarizeBy: none
+		sourceColumn: unseen_gain_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Lower end of the 95% interval.
+	column unseen_low_usd
+		dataType: double
+		isHidden
+		lineageTag: 9bf09bf2-6bdf-56ea-b6da-3acbe8dd9d1d
+		summarizeBy: none
+		sourceColumn: unseen_low_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Upper end of the 95% interval.
+	column unseen_high_usd
+		dataType: double
+		isHidden
+		lineageTag: f2e5f5a4-8c13-50f0-a544-0f7c46f1846f
+		summarizeBy: none
+		sourceColumn: unseen_high_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Share of businesses with a gain according to the independent judge.
+	column unseen_share_brands_positive
+		dataType: double
+		isHidden
+		lineageTag: 72008a96-08eb-5f17-ac66-2b201d6a7592
+		summarizeBy: none
+		sourceColumn: unseen_share_brands_positive
+
+		annotation SummarizationSetBy = User
+
+	partition 'Portfolio Gain' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("mart_portfolio_gain"),
+				    Kept = Table.SelectColumns(Source, {"strategy_key", "shift_cap_key", "weekly_moved_usd", "weekly_gain_usd", "gain_low_usd", "gain_high_usd", "unseen_gain_usd", "unseen_low_usd", "unseen_high_usd", "unseen_share_brands_positive"})
+				in
+				    Kept

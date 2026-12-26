@@ -1,0 +1,54 @@
+/// What the plan brings in each of the 500 versions, for live intervals over any group of businesses. Grain: draw x business x cap.
+table 'Plan Gain Draw'
+	lineageTag: ae7e5947-8dd0-5d72-9df5-6f56d0c58cd3
+
+	/// 1 to 500.
+	column draw_number
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 89ee6573-7ce5-55d6-8555-d6e6a04658bc
+		summarizeBy: none
+		sourceColumn: draw_number
+
+		annotation SummarizationSetBy = User
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: ba2cfc34-3b86-52ab-a5ba-645ebe58025a
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+	column shift_cap_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 99caea30-46b9-521e-ad85-04fe9646382a
+		summarizeBy: none
+		sourceColumn: shift_cap_key
+
+		annotation SummarizationSetBy = User
+
+	/// Extra net sales per week in this version.
+	column gain_usd
+		dataType: double
+		isHidden
+		lineageTag: cb1d01e3-cfba-5447-9528-e5751c7ae0ce
+		summarizeBy: none
+		sourceColumn: gain_usd
+
+		annotation SummarizationSetBy = User
+
+	partition 'Plan Gain Draw' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_plan_gain_draw"),
+				    Kept = Table.SelectColumns(Source, {"draw_number", "brand_key", "shift_cap_key", "gain_usd"})
+				in
+				    Kept

@@ -1,4 +1,4 @@
 strategy_key,strategy_name,strategy_sort,what_it_does
-brand_plan,Brand-by-brand plan,1,Each business moves money between its own channels until the next dollar earns the same everywhere
-balance_rule,Even out the two big channels,2,Every business moves money from the larger of Meta and Shopping + PMax to the smaller one
-single_rule,Move Meta to Shopping + PMax,3,Every business cuts Meta and gives the money to Google Shopping + PMax
+brand_plan,Business-by-business plan,1,Each business moves money between its own channels until the next dollar earns the same everywhere
+balance_rule,Even out Meta and Shopping,2,Every business moves money from the larger of Meta and Shopping + PMax to the smaller one
+single_rule,Move Meta to Shopping,3,Every business cuts Meta and gives the money to Shopping + PMax

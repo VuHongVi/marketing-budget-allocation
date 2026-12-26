@@ -1,0 +1,64 @@
+/// Average path of net sales around a switch, shown as a switch-off. Grain: week relative to the switch.
+table 'Event Study'
+	lineageTag: df0a9ea0-ccb5-57be-b5f8-fa91f247ce6d
+
+	/// 0 is the first week after the switch.
+	column 'Weeks from the Switch'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6257c82f-5322-5bdf-848c-96e40837222b
+		summarizeBy: none
+		sourceColumn: Weeks from the Switch
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales against the 4 weeks before the switch and against other businesses.
+	column sales_change
+		dataType: double
+		isHidden
+		lineageTag: f884d78a-2959-5e42-81aa-ec24229e691a
+		summarizeBy: none
+		sourceColumn: sales_change
+
+		annotation SummarizationSetBy = User
+
+	/// Lower end of the 95% interval.
+	column change_low
+		dataType: double
+		isHidden
+		lineageTag: ba9a93fe-eb37-5c91-8c16-d53148171e21
+		summarizeBy: none
+		sourceColumn: change_low
+
+		annotation SummarizationSetBy = User
+
+	/// Upper end of the 95% interval.
+	column change_high
+		dataType: double
+		isHidden
+		lineageTag: 8ed95a98-c532-5d6e-a59c-0d3650f760a0
+		summarizeBy: none
+		sourceColumn: change_high
+
+		annotation SummarizationSetBy = User
+
+	/// Switches with complete data in the whole window.
+	column n_switches
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: eb68f3de-f671-589a-9559-ae2800246117
+		summarizeBy: none
+		sourceColumn: n_switches
+
+		annotation SummarizationSetBy = User
+
+	partition 'Event Study' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("mart_event_study"),
+				    Kept = Table.SelectColumns(Source, {"week_from_switch", "sales_change", "change_low", "change_high", "n_switches"}),
+				    Renamed = Table.RenameColumns(Kept, {{"week_from_switch", "Weeks from the Switch"}})
+				in
+				    Renamed

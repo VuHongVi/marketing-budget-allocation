@@ -64,7 +64,7 @@ def relative_sales(
 
 
 def transfer(spend: np.ndarray, movable: np.ndarray, cap: float, direction: np.ndarray) -> np.ndarray:
-    """Move money between Meta and Google Shopping + PMax in brands that use both.
+    """Move money between Meta and Shopping + PMax in brands that use both.
 
     `direction` is +1 to move towards Shopping and -1 to move towards Meta. The amount is `cap` of
     the smaller of the two budgets, so neither channel ever changes by more than `cap`.
@@ -79,7 +79,7 @@ def transfer(spend: np.ndarray, movable: np.ndarray, cap: float, direction: np.n
 
 
 def single_rule(spend: np.ndarray, movable: np.ndarray, cap: float) -> np.ndarray:
-    """What the average suggests: every brand moves Meta money to Google Shopping + PMax."""
+    """What the average suggests: every brand moves Meta money to Shopping + PMax."""
     return transfer(spend, movable, cap, np.ones(len(spend)))
 
 

@@ -1,0 +1,73 @@
+/// 500 bootstrap versions of every movable effect, for live intervals in Power BI. Grain: draw x business x channel group.
+table 'Response Draw'
+	lineageTag: 348292d4-5471-5f6e-80a9-0b863f755cf1
+
+	/// 1 to 500.
+	column draw_number
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: eba7e4a4-474d-53a1-a029-42d05e3954cc
+		summarizeBy: none
+		sourceColumn: draw_number
+
+		annotation SummarizationSetBy = User
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: 27454578-17d0-5d04-8526-138d18c51cc6
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Channel group. Joins to dim_channel_group.
+	column channel_group_key
+		dataType: string
+		isHidden
+		lineageTag: dcbe2364-22f6-5555-912b-feb53ea3e5af
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Effect in this version, see fct_channel_response.
+	column slope
+		dataType: double
+		isHidden
+		lineageTag: e0dad58c-3c00-5acb-b8a1-05c81cd0016e
+		summarizeBy: none
+		sourceColumn: slope
+
+		annotation SummarizationSetBy = User
+
+	/// Current weekly spend, repeated from fct_channel_response.
+	column current_usd
+		dataType: double
+		isHidden
+		lineageTag: ad8a190b-4c1c-53fc-9ce5-1d51927da2d7
+		summarizeBy: none
+		sourceColumn: current_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Saturation scale, repeated from fct_channel_response.
+	column scale_usd
+		dataType: double
+		isHidden
+		lineageTag: b58e8a1e-f85e-5235-b676-df132831e0bf
+		summarizeBy: none
+		sourceColumn: scale_usd
+
+		annotation SummarizationSetBy = User
+
+	partition 'Response Draw' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_response_draw"),
+				    Kept = Table.SelectColumns(Source, {"draw_number", "brand_key", "channel_group_key", "slope", "current_usd", "scale_usd"})
+				in
+				    Kept

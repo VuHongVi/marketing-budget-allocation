@@ -1,0 +1,114 @@
+/// What a test in one country could prove, from replays on past weeks. Grain: business x country x test length.
+table 'Geo Test'
+	lineageTag: dfe9b3a2-e49e-52a7-ba12-ae71162c421f
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: 96baeb65-2142-5c22-a1a0-207da6acaa05
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Country where Meta would be switched off. Joins to dim_territory.
+	column territory_key
+		dataType: string
+		isHidden
+		lineageTag: 08be7cea-1ebe-54a6-8ab8-050fc8888188
+		summarizeBy: none
+		sourceColumn: territory_key
+
+		annotation SummarizationSetBy = User
+
+	/// Length of the test.
+	column 'Test Weeks'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3ea385cc-a603-5d50-8d5e-0e09035ff5d2
+		summarizeBy: none
+		sourceColumn: Test Weeks
+
+		annotation SummarizationSetBy = User
+
+	/// Countries that serve as control.
+	column n_control_countries
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 451dc2a6-c916-5801-9a28-b07b95ebf4de
+		summarizeBy: none
+		sourceColumn: n_control_countries
+
+		annotation SummarizationSetBy = User
+
+	/// Orders per week in the test country.
+	column weekly_orders
+		dataType: double
+		isHidden
+		lineageTag: 1500185b-b06f-573d-8956-e7e837909908
+		summarizeBy: none
+		sourceColumn: weekly_orders
+
+		annotation SummarizationSetBy = User
+
+	/// Meta spend per week that would be paused.
+	column weekly_meta_spend_usd
+		dataType: double
+		isHidden
+		lineageTag: bb503fee-3893-51d8-bdbb-9560b187039d
+		summarizeBy: none
+		sourceColumn: weekly_meta_spend_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales per week that would be lost if Meta works as well as the model says.
+	column weekly_sales_at_risk_usd
+		dataType: double
+		isHidden
+		lineageTag: 593e325f-be4e-595a-b1b3-6626663be3db
+		summarizeBy: none
+		sourceColumn: weekly_sales_at_risk_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Smallest drop the test finds in 80% of cases.
+	column minimum_detectable_drop
+		dataType: double
+		isHidden
+		lineageTag: a9cccdb7-3e0c-5ca2-83a6-c8fcbb27b52a
+		summarizeBy: none
+		sourceColumn: minimum_detectable_drop
+
+		annotation SummarizationSetBy = User
+
+	/// Drop the model expects.
+	column expected_drop
+		dataType: double
+		isHidden
+		lineageTag: c88aa03f-d2bd-5d1c-a895-7010eb0ac570
+		summarizeBy: none
+		sourceColumn: expected_drop
+
+		annotation SummarizationSetBy = User
+
+	/// Chance of finding the expected drop.
+	column power
+		dataType: double
+		isHidden
+		lineageTag: c6a28a38-1cbc-55ec-a587-8e2bce82e693
+		summarizeBy: none
+		sourceColumn: power
+
+		annotation SummarizationSetBy = User
+
+	partition 'Geo Test' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_geo_test_design"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "territory_key", "test_weeks", "n_control_countries", "weekly_orders", "weekly_meta_spend_usd", "weekly_sales_at_risk_usd", "minimum_detectable_drop", "expected_drop", "power"}),
+				    Renamed = Table.RenameColumns(Kept, {{"test_weeks", "Test Weeks"}})
+				in
+				    Renamed

@@ -1,0 +1,46 @@
+/// Budget plan for 90 online shops: what each channel brings, what to change, and how sure we are.
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "LoadTable", "Business", "Channel", "Channel Group", "Date", "Country", "Strategy", "Shift Cap", "Sales", "Channel Spend", "Baseline", "Response", "Response Draw", "Budget Plan", "Plan Gain", "Plan Gain Draw", "Portfolio Gain", "Channel Switch", "Switch Ratio", "Event Study", "Forecast Check", "Geo Test", "Order Step", "Data Issue", "dbt Test"]
+
+ref table Business
+ref table Channel
+ref table 'Channel Group'
+ref table Date
+ref table Country
+ref table Strategy
+ref table 'Shift Cap'
+ref table Sales
+ref table 'Channel Spend'
+ref table Baseline
+ref table Response
+ref table 'Response Draw'
+ref table 'Budget Plan'
+ref table 'Plan Gain'
+ref table 'Plan Gain Draw'
+ref table 'Portfolio Gain'
+ref table 'Channel Switch'
+ref table 'Switch Ratio'
+ref table 'Event Study'
+ref table 'Forecast Check'
+ref table 'Geo Test'
+ref table 'Order Step'
+ref table 'Data Issue'
+ref table 'dbt Test'
+ref table 'Search Change'
+ref table 'Shopping Change'
+ref table 'Meta Change'
+ref table 'Gross Margin'
+ref table 'Spend Change'
+ref table _Measures
+
+ref cultureInfo en-US

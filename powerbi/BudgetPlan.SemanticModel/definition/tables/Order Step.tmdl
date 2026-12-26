@@ -1,0 +1,45 @@
+/// From the naive order total to the real one, step by step.
+table 'Order Step'
+	lineageTag: 64781df7-6dd0-5faf-83ac-5afb95725728
+
+	/// What happens in this step.
+	column Step
+		dataType: string
+		lineageTag: d5d52f0c-1889-5e5b-9a97-d1510bde6d79
+		summarizeBy: none
+		sourceColumn: Step
+		sortByColumn: step_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Order of the steps.
+	column step_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f20d6649-c208-5dd9-bb59-5aef575dbdfd
+		summarizeBy: none
+		sourceColumn: step_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Orders added or removed.
+	column orders
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: edc4f0eb-67a9-5771-aa3c-d824584866a0
+		summarizeBy: none
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = User
+
+	partition 'Order Step' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("mart_order_reconciliation"),
+				    Kept = Table.SelectColumns(Source, {"step_name", "step_sort", "orders"}),
+				    Renamed = Table.RenameColumns(Kept, {{"step_name", "Step"}})
+				in
+				    Renamed

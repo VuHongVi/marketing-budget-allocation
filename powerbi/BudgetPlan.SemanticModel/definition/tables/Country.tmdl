@@ -1,0 +1,42 @@
+/// Countries that appear in country rows.
+table Country
+	lineageTag: 15aca90a-7512-56c1-a93d-6ba12670d889
+
+	/// Country name as in the source.
+	column territory_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 2e5e53c9-999a-5c75-bc91-2c087169608a
+		summarizeBy: none
+		sourceColumn: territory_key
+
+		annotation SummarizationSetBy = User
+
+	/// Country name for reports.
+	column Country
+		dataType: string
+		lineageTag: ab0d7aaf-89eb-597e-ab65-66c89d2a559b
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	/// World region.
+	column Region
+		dataType: string
+		lineageTag: 06be983c-b8ed-5cdb-aa5d-0a90f0a030a9
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = User
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_territory"),
+				    Kept = Table.SelectColumns(Source, {"territory_key", "territory_name", "region"}),
+				    Renamed = Table.RenameColumns(Kept, {{"territory_name", "Country"}, {"region", "Region"}})
+				in
+				    Renamed

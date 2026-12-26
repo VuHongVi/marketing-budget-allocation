@@ -1,0 +1,34 @@
+/// The caps the plan was solved for.
+table 'Shift Cap'
+	lineageTag: 685ff9ac-7a87-5bd4-b05f-9dfcfaa87a16
+
+	/// Largest allowed change of a channel, in percent.
+	column shift_cap_key
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 86dbe382-d58b-571e-ae88-d5c949af7d7b
+		summarizeBy: none
+		sourceColumn: shift_cap_key
+
+		annotation SummarizationSetBy = User
+
+	/// Largest allowed change of a channel in the plan, up or down.
+	column 'Largest Change' =
+			'Shift Cap'[shift_cap_key]
+		dataType: int64
+		formatString: 0"%"
+		lineageTag: ba1d687b-a684-5bf8-a6fd-176d75dac062
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition 'Shift Cap' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_shift_cap"),
+				    Kept = Table.SelectColumns(Source, {"shift_cap_key"})
+				in
+				    Kept

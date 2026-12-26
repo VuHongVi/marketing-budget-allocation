@@ -1,0 +1,54 @@
+/// The plan and the two simple rules it is compared with.
+table Strategy
+	lineageTag: 1b2d48c7-1e52-5a8c-aafc-b47ee3c1c603
+
+	/// Key.
+	column strategy_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: c9a42930-1905-5d96-a6f4-437c723a2ea3
+		summarizeBy: none
+		sourceColumn: strategy_key
+
+		annotation SummarizationSetBy = User
+
+	/// Name for reports.
+	column Strategy
+		dataType: string
+		lineageTag: 6e96209d-561d-599c-84a5-64493d817553
+		summarizeBy: none
+		sourceColumn: Strategy
+		sortByColumn: strategy_sort
+
+		annotation SummarizationSetBy = User
+
+	/// One-sentence explanation.
+	column 'What It Does'
+		dataType: string
+		lineageTag: 85c36f0e-378d-5a91-a095-05496a82e68f
+		summarizeBy: none
+		sourceColumn: What It Does
+
+		annotation SummarizationSetBy = User
+
+	/// Sort order.
+	column strategy_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 88b2c87d-0954-5112-8165-44b58115260a
+		summarizeBy: none
+		sourceColumn: strategy_sort
+
+		annotation SummarizationSetBy = User
+
+	partition Strategy = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_strategy"),
+				    Kept = Table.SelectColumns(Source, {"strategy_key", "strategy_name", "what_it_does", "strategy_sort"}),
+				    Renamed = Table.RenameColumns(Kept, {{"strategy_name", "Strategy"}, {"what_it_does", "What It Does"}})
+				in
+				    Renamed

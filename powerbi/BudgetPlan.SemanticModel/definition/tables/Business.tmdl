@@ -1,0 +1,133 @@
+/// One row per real business. 90 of the 93 ids in the source: three are extra accounts of a business that is already here.
+table Business
+	lineageTag: d1f52eca-2461-5969-82a5-0faabca6a610
+
+	/// Hashed id from the source, used as the key.
+	column brand_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 995e60dd-a844-5d51-89bb-60fdce6b1d67
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Readable name, for example 'Apparel 07'. Made from the vertical and the order of first appearance.
+	column Business
+		dataType: string
+		lineageTag: ec249664-1b9f-5cbe-aeab-0b5f76534d37
+		summarizeBy: none
+		sourceColumn: Business
+
+		annotation SummarizationSetBy = User
+
+	/// Vertical, with verticals of fewer than five businesses grouped as 'Other verticals'.
+	column Category
+		dataType: string
+		lineageTag: 9e0bd499-1f73-5f46-afd8-457b732af007
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	/// Vertical from the source.
+	column Vertical
+		dataType: string
+		lineageTag: 74056e03-cd60-5cc1-9aa6-566fa5394128
+		summarizeBy: none
+		sourceColumn: Vertical
+
+		annotation SummarizationSetBy = User
+
+	/// Sub-vertical from the source.
+	column Subvertical
+		dataType: string
+		lineageTag: 3f6f6c5f-c692-5ed0-b231-7aebadf2b7ab
+		summarizeBy: none
+		sourceColumn: Subvertical
+
+		annotation SummarizationSetBy = User
+
+	/// Main country according to the source.
+	column 'Main Country'
+		dataType: string
+		lineageTag: 7192d1fb-e589-5a4a-81ba-c80cf27458e8
+		summarizeBy: none
+		sourceColumn: Main Country
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales over the last 52 weeks, in bands.
+	column Size
+		dataType: string
+		lineageTag: e4b7d181-42f3-559c-b93b-28ecdd361e97
+		summarizeBy: none
+		sourceColumn: Size
+		sortByColumn: size_band_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Sort order of size_band.
+	column size_band_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1ab76a9a-dc3d-5847-8b1e-21636a85ac7c
+		summarizeBy: none
+		sourceColumn: size_band_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Reporting currency.
+	column Currency
+		dataType: string
+		lineageTag: b488f8c6-9ab7-52ba-92e4-b0a015eddf11
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = User
+
+	/// First day with data.
+	column 'First Day'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: b05bd6ff-f08a-595e-89ac-f8ebec05df05
+		summarizeBy: none
+		sourceColumn: First Day
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Last day with data.
+	column 'Last Day'
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 5e7e4f68-f83c-519a-b264-c9f4eaeb925f
+		summarizeBy: none
+		sourceColumn: Last Day
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Countries the business reports separately. 0 means only the total.
+	column 'Countries Reported'
+		dataType: int64
+		formatString: #,0
+		lineageTag: ad9dca53-6319-53f4-ba8a-7785747ffd35
+		summarizeBy: none
+		sourceColumn: Countries Reported
+
+		annotation SummarizationSetBy = User
+
+	partition Business = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_brand"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "brand_label", "vertical_group", "vertical", "subvertical", "primary_territory", "size_band", "size_band_sort", "currency_code", "first_date", "last_date", "n_countries_reported"}),
+				    Renamed = Table.RenameColumns(Kept, {{"brand_label", "Business"}, {"vertical_group", "Category"}, {"vertical", "Vertical"}, {"subvertical", "Subvertical"}, {"primary_territory", "Main Country"}, {"size_band", "Size"}, {"currency_code", "Currency"}, {"first_date", "First Day"}, {"last_date", "Last Day"}, {"n_countries_reported", "Countries Reported"}})
+				in
+				    Renamed

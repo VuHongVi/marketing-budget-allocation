@@ -1,0 +1,22 @@
+/// What-if: share of net sales that is left after the cost of the goods.
+table 'Gross Margin'
+	lineageTag: ac97833f-4846-54ca-af2a-96a8cb227ef1
+
+	column Value
+		dataType: double
+		formatString: 0%
+		lineageTag: dbb96c95-4088-5aba-abef-afe484f87d60
+		summarizeBy: none
+		sourceColumn: [Value]
+		
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Gross Margin' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( 20, 70, 5 ), "Value", DIVIDE ( [Value], 100 ) )

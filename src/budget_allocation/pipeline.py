@@ -31,7 +31,6 @@ from .policy import Estimator, Money
 from .validation import Settings
 
 BREAK_EVEN = 2.5  # marginal ROAS that pays for itself when 40% of net sales is gross margin
-EXPORTED_DRAWS = 200  # enough for a stable 95% interval in the Power BI simulator
 
 
 def validate(weekly: pd.DataFrame) -> tuple[Settings, dict]:
@@ -136,7 +135,7 @@ def calibrate_on_switches(weekly: pd.DataFrame, panel: Panel, settings: Settings
 def evaluate_plans(
     estimator: Estimator, money: Money, movable: np.ndarray, effects: np.ndarray, draws: np.ndarray
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Score the brand-by-brand plan and two simple rules at every cap."""
+    """Score the business-by-business plan and two simple rules at every cap."""
     brands = estimator.panel.brands
     everything = estimator.judge(estimator.ordinary)
     everything_draws = estimator.judge_draws(estimator.ordinary, SEED)
@@ -307,14 +306,13 @@ def analyse(pool: Executor) -> dict:
             "ratio_high": ratio_high,
         }
     )
-    exported = draws[:EXPORTED_DRAWS]
-    index = np.argwhere(np.broadcast_to(movable, exported.shape))
+    index = np.argwhere(np.broadcast_to(movable, draws.shape))
     response_draws = pd.DataFrame(
         {
             "draw": index[:, 0] + 1,
             "brand_key": np.array(panel.brands)[index[:, 1]],
             "channel_group_key": np.array(OPTIMISED)[index[:, 2]],
-            "slope": exported[tuple(index.T)],
+            "slope": draws[tuple(index.T)],
         }
     )
     for name, table in {

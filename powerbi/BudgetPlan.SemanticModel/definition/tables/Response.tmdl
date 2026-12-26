@@ -1,0 +1,112 @@
+/// What the next dollar brings. Grain: business x channel group in use.
+table Response
+	lineageTag: 03867048-6b31-5626-8831-e34008a1478f
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: feffbd6e-9739-514b-958e-c11a8d6426b2
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Channel group. Joins to dim_channel_group.
+	column channel_group_key
+		dataType: string
+		isHidden
+		lineageTag: 42b62285-361e-5e78-a77f-556b483a6d99
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// True when the plan may change this budget: a steerable group with at least 5% of the spend.
+	column is_movable
+		dataType: boolean
+		isHidden
+		lineageTag: ad7769f0-3c60-5248-8d76-96d1743029ca
+		summarizeBy: none
+		sourceColumn: is_movable
+
+		annotation SummarizationSetBy = User
+
+	/// Current weekly spend.
+	column weekly_spend_usd
+		dataType: double
+		isHidden
+		lineageTag: 3242f6e6-3a5a-54c5-95c1-234684d47532
+		summarizeBy: none
+		sourceColumn: weekly_spend_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Typical weekly spend while the channel is on. Sets where returns start to flatten.
+	column scale_usd
+		dataType: double
+		isHidden
+		lineageTag: 3972ca69-ea5c-5054-91c7-88d7965d56b3
+		summarizeBy: none
+		sourceColumn: scale_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Effect on ln(net sales) of ln(1 + spend / scale), after calibration on real switches.
+	column slope
+		dataType: double
+		isHidden
+		lineageTag: 7f9762a5-dd70-5e47-a107-bb7fb8db67d0
+		summarizeBy: none
+		sourceColumn: slope
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales from the next dollar. Empty for channels without a measurable weekly effect.
+	column marginal_roas
+		dataType: double
+		isHidden
+		lineageTag: 1e659c11-18be-5b4d-a455-38148cf39011
+		summarizeBy: none
+		sourceColumn: marginal_roas
+
+		annotation SummarizationSetBy = User
+
+	/// Lower end of the 95% interval.
+	column marginal_roas_low
+		dataType: double
+		isHidden
+		lineageTag: 7f902de4-bb75-5e8a-8ba8-9beafd4587f2
+		summarizeBy: none
+		sourceColumn: marginal_roas_low
+
+		annotation SummarizationSetBy = User
+
+	/// Upper end of the 95% interval.
+	column marginal_roas_high
+		dataType: double
+		isHidden
+		lineageTag: 4e3468ed-4cc9-5fd6-848e-9fce4eb12851
+		summarizeBy: none
+		sourceColumn: marginal_roas_high
+
+		annotation SummarizationSetBy = User
+
+	/// The same effect from the regression alone.
+	column slope_before_calibration
+		dataType: double
+		isHidden
+		lineageTag: aaf2be28-ff34-5c47-82be-ef8ee7f944ff
+		summarizeBy: none
+		sourceColumn: slope_before_calibration
+
+		annotation SummarizationSetBy = User
+
+	partition Response = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_channel_response"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "channel_group_key", "is_movable", "weekly_spend_usd", "scale_usd", "slope", "marginal_roas", "marginal_roas_low", "marginal_roas_high", "slope_before_calibration"})
+				in
+				    Kept

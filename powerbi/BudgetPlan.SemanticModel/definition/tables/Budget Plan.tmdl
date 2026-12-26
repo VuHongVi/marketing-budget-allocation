@@ -1,0 +1,73 @@
+/// The recommended weekly budget. Grain: business x movable channel group x cap.
+table 'Budget Plan'
+	lineageTag: 7b45ce64-099f-5403-84e0-05da9ef9d596
+
+	/// Business. Joins to dim_brand.
+	column brand_key
+		dataType: string
+		isHidden
+		lineageTag: be4d63f9-48d5-5aa3-8154-faa6c9dc2e32
+		summarizeBy: none
+		sourceColumn: brand_key
+
+		annotation SummarizationSetBy = User
+
+	/// Channel group. Joins to dim_channel_group.
+	column channel_group_key
+		dataType: string
+		isHidden
+		lineageTag: 298dadbb-4587-5354-b573-d3e09d41a705
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+	column shift_cap_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e1d41b5e-347c-5a9f-9fdd-681cfb559613
+		summarizeBy: none
+		sourceColumn: shift_cap_key
+
+		annotation SummarizationSetBy = User
+
+	/// Current weekly spend.
+	column current_usd
+		dataType: double
+		isHidden
+		lineageTag: 40084720-7e7d-5ef6-95c7-f5eef10c3528
+		summarizeBy: none
+		sourceColumn: current_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Recommended weekly spend.
+	column planned_usd
+		dataType: double
+		isHidden
+		lineageTag: d8fb1191-1a5b-50c6-84c4-5eeadcac9cee
+		summarizeBy: none
+		sourceColumn: planned_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Recommended minus current.
+	column change_usd
+		dataType: double
+		isHidden
+		lineageTag: e7a91b97-5783-52ca-9324-767410e3e7e6
+		summarizeBy: none
+		sourceColumn: change_usd
+
+		annotation SummarizationSetBy = User
+
+	partition 'Budget Plan' = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("fct_budget_plan"),
+				    Kept = Table.SelectColumns(Source, {"brand_key", "channel_group_key", "shift_cap_key", "current_usd", "planned_usd", "change_usd"})
+				in
+				    Kept

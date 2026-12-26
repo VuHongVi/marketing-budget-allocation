@@ -185,14 +185,14 @@ def simulation() -> None:
 
 def plan_value(metrics: dict) -> None:
     names = {
-        "brand_plan": "Brand-by-brand plan",
+        "brand_plan": "Business-by-business plan",
         "balance_rule": "Even out Meta and Shopping",
         "single_rule": "Move Meta to Shopping",
     }
     table = metrics["recommended"]
     best = table["brand_plan"]["weekly_gain_usd"]
     figure, axis = canvas(
-        f"Only the brand-by-brand plan beats zero: +${best / 1e3:.0f}K a week from the same budget",
+        f"Only the business-by-business plan beats zero: +${best / 1e3:.0f}K a week from the same budget",
         "Extra net sales per week in thousand dollars when no channel changes by more than "
         f"{table['shift_cap']:.0%}. Lines: 95% interval",
         height=4.2,

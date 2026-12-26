@@ -1,0 +1,64 @@
+/// The nine paid channels of the source.
+table Channel
+	lineageTag: 8d07d05b-d10f-5c6c-bdb0-2f6c5b103665
+
+	/// Column prefix in the source.
+	column channel_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: ceceba60-3e35-534c-b2b2-94886aacc3e9
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = User
+
+	/// Name for reports.
+	column Channel
+		dataType: string
+		lineageTag: 8cf0541b-a93e-51bc-99e8-cdd5fd543ac0
+		summarizeBy: none
+		sourceColumn: Channel
+		sortByColumn: channel_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Google, Meta or TikTok.
+	column Platform
+		dataType: string
+		lineageTag: 44f057a2-55fd-5db5-838e-fa96ed100333
+		summarizeBy: none
+		sourceColumn: Platform
+
+		annotation SummarizationSetBy = User
+
+	/// Channel group. Joins to dim_channel_group.
+	column channel_group_key
+		dataType: string
+		isHidden
+		lineageTag: 3e6598b2-fc43-5875-a162-cfdee66fc923
+		summarizeBy: none
+		sourceColumn: channel_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Sort order.
+	column channel_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 141d9294-7376-580f-a2f0-3ede7f08cbab
+		summarizeBy: none
+		sourceColumn: channel_sort
+
+		annotation SummarizationSetBy = User
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+				    Source = LoadTable("dim_channel"),
+				    Kept = Table.SelectColumns(Source, {"channel_key", "channel_name", "platform", "channel_group_key", "channel_sort"}),
+				    Renamed = Table.RenameColumns(Kept, {{"channel_name", "Channel"}, {"platform", "Platform"}})
+				in
+				    Renamed
