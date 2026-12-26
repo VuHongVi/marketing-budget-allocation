@@ -28,6 +28,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
+      - name: The numbers in the documents match the results
+        run: python ci/check_docs.py
       - run: pytest -q
 
   raw-data-to-decision:
