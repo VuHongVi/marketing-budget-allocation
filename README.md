@@ -47,38 +47,12 @@ The [executive report](docs/executive_report.md) has the case on two pages.
 
 ## Architecture and data pipeline
 
-```text
-  Conjura MMM data set                    ECB and World Bank
-  132,759 daily rows, 2019 to 2024       monthly exchange rates
-          |                                        |
-          v                                        v
-+---------------------------------------------------------------------------------+
-|  INGESTION   Python     download, check the SHA-256, load every cell as it is   |
-+---------------------------------------------------------------------------------+
-          |
-          v
-+---------------------------------------------------------------------------------+
-|  STAGING       dbt      27 channel columns become rows in a single scan         |
-|  INTERMEDIATE  dbt      why is a cell empty? which accounts are one company?    |
-|  MART          dbt      star schema with enforced contracts, incremental fact   |
-+---------------------------------------------------------------------------------+
-          |                                                        ^
-          v                                                        |  Parquet
-+---------------------------------------------------------------------------------+
-|  MODEL       Python     estimate > correct on real switches > optimise >        |
-|                         judge on unseen quarters > design the next test         |
-+---------------------------------------------------------------------------------+
-          |
-          v
-+---------------------------------------------------------------------------------+
-|  DECISION    dbt        plan, gains and 500 versions of every effect: tested    |
-+---------------------------------------------------------------------------------+
-          |
-          v
-+---------------------------------------------------------------------------------+
-|  POWER BI    PBIP       5 pages, a live budget simulator, a shop drill-through  |
-+---------------------------------------------------------------------------------+
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline_dark.svg">
+  <img src="docs/images/pipeline_light.svg" width="100%" alt="Data pipeline. Python checks and loads the raw files. dbt builds staging, intermediate and mart tables in DuckDB. A Python model reads the star schema, estimates the effects, corrects them on 188 real switches, optimises the budget, judges it on unseen quarters and designs the next test. Its results go back to dbt as Parquet, where the decision tables are tested. Power BI shows them on 5 pages. GitHub Actions runs everything up to the decision tables on every change.">
+</picture>
+
+The coloured loop is the part that matters. The model reads the star schema, and its results go back through dbt, so the plan is tested like every other table.
 
 GitHub Actions runs all of it on every change, from the raw file to the decision tables, with 363 dbt tests and 91 Python tests. It then compares every number with the published ones in [`results/metrics.json`](results/metrics.json).
 
