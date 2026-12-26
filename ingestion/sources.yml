@@ -1,0 +1,12 @@
+# Every raw file the pipeline needs. download.py refuses a file whose SHA-256 differs.
+conjura_mmm_data.csv:
+  url: https://raw.githubusercontent.com/markstent/MMM-Guide/HEAD/conjura_mmm_data.csv
+  sha256: a5d117718d224e8d3b55fbd0a92c58ce9d68c3286574f73ccb892fa426bd2378
+  bytes: 36690121
+conjura_mmm_data_dictionary.xlsx:
+  url: https://raw.githubusercontent.com/markstent/MMM-Guide/HEAD/conjura_mmm_data_dictionary.xlsx
+  sha256: 353de0f842b2eb5a15d694ba411080583463ddc72bd6c0559a49b5dbd2270362
+  bytes: 19099
+# Official record: Anderson, A. (2024), "Multi-Region Marketing Mix Modeling (MMM) Dataset for
+# Several eCommerce Brands", figshare, https://doi.org/10.6084/m9.figshare.25314841, CC BY 4.0.
+# figshare blocks scripted downloads, so the pipeline uses a public mirror and checks it by hash.

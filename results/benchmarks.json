@@ -1,0 +1,49 @@
+{
+  "duckdb_version": "2.0.1",
+  "unpivot": {
+    "cross_join_one_scan": {
+      "milliseconds": 22.6,
+      "rows_scanned": 132768,
+      "row_groups_scanned": 3
+    },
+    "union_all_nine_scans": {
+      "milliseconds": 18.6,
+      "rows_scanned": 1194831,
+      "row_groups_scanned": 18
+    }
+  },
+  "window_or_join": {
+    "window_function": {
+      "milliseconds": 18.1,
+      "rows_scanned": 2389662,
+      "row_groups_scanned": 24
+    },
+    "group_by_and_join": {
+      "milliseconds": 18.4,
+      "rows_scanned": 2389662,
+      "row_groups_scanned": 24
+    }
+  },
+  "file_layout": {
+    "n_rows": 10500400,
+    "unsorted_file": {
+      "milliseconds": 40.5,
+      "rows_scanned": 43,
+      "row_groups_scanned": 85
+    },
+    "sorted_file": {
+      "milliseconds": 3.8,
+      "rows_scanned": 43,
+      "row_groups_scanned": 1
+    },
+    "monthly_partitions": {
+      "milliseconds": 7.1,
+      "rows_scanned": 43,
+      "row_groups_scanned": 1
+    }
+  },
+  "incremental": {
+    "rows_full_refresh": 262510,
+    "rows_incremental_run": 3243
+  }
+}

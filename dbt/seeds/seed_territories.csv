@@ -1,0 +1,20 @@
+territory_name,iso_code,region
+All Territories,,All
+US,US,North America
+Canada,CA,North America
+UK,GB,Europe
+Ireland,IE,Europe
+Germany,DE,Europe
+Austria,AT,Europe
+Switzerland,CH,Europe
+Netherlands,NL,Europe
+France,FR,Europe
+Spain,ES,Europe
+Italy,IT,Europe
+Denmark,DK,Europe
+Sweden,SE,Europe
+Norway,NO,Europe
+Australia,AU,Asia Pacific
+New Zealand,NZ,Asia Pacific
+Japan,JP,Asia Pacific
+Hong Kong,HK,Asia Pacific

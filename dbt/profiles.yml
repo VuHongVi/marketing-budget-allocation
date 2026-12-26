@@ -1,0 +1,8 @@
+# Run dbt from the repository root:  dbt build --project-dir dbt --profiles-dir dbt
+budget_allocation:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('BUDGET_DB', 'data/warehouse.duckdb') }}"
+      threads: 4

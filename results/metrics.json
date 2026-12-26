@@ -1,0 +1,250 @@
+{
+  "portfolio": {
+    "n_businesses": 90,
+    "weekly_spend_usd": 1367914.664390478,
+    "weekly_net_sales_usd": 11465142.092613483,
+    "spend_share": {
+      "search": 0.07393603219621185,
+      "shopping_pmax": 0.43168445611278605,
+      "meta": 0.47430133156314164,
+      "display_video": 0.014627299166623196,
+      "tiktok": 0.005450880961237282
+    },
+    "median_brand_mer": 6.077512350812958
+  },
+  "validation": {
+    "share_power": 1.0,
+    "brand_ridge": 50.0,
+    "holdout_weeks": 720,
+    "holdout": {
+      "naive": {
+        "median_ape": 0.24745597293592037,
+        "mean_ape": 0.3682194586512417,
+        "share_brands_better_than_naive": 0.0
+      },
+      "seasonal": {
+        "median_ape": 0.24180408107709278,
+        "mean_ape": 0.3426629775719473,
+        "share_brands_better_than_naive": 0.5444444444444444
+      },
+      "pooled": {
+        "median_ape": 0.1825664892014615,
+        "mean_ape": 0.260395061594637,
+        "share_brands_better_than_naive": 0.6444444444444445
+      },
+      "partially_pooled": {
+        "median_ape": 0.18001072837124343,
+        "mean_ape": 0.2506791939704907,
+        "share_brands_better_than_naive": 0.6555555555555556
+      }
+    },
+    "calibration": [
+      {
+        "bin": 0,
+        "n_weeks": 144,
+        "predicted_change": -0.24215250192680585,
+        "actual_change": -0.30283157647066294
+      },
+      {
+        "bin": 1,
+        "n_weeks": 144,
+        "predicted_change": -0.06635766103433992,
+        "actual_change": -0.13931880115878897
+      },
+      {
+        "bin": 2,
+        "n_weeks": 144,
+        "predicted_change": 0.0415316175219351,
+        "actual_change": -0.08198637273180837
+      },
+      {
+        "bin": 3,
+        "n_weeks": 144,
+        "predicted_change": 0.15854760914508756,
+        "actual_change": 0.053257860284528676
+      },
+      {
+        "bin": 4,
+        "n_weeks": 144,
+        "predicted_change": 0.45182989918482974,
+        "actual_change": 0.48410871764455954
+      }
+    ],
+    "adstock": {
+      "combinations": 27,
+      "same_leader_share": 1.0,
+      "rmse_range": [
+        0.3194469308513268,
+        0.3270264126236541
+      ]
+    }
+  },
+  "simulation": {
+    "regression_over_truth": 2.759370993811254,
+    "calibrated_over_truth": 1.1287937327756425
+  },
+  "switches": {
+    "n_switches": 188,
+    "n_brands_with_switches": 55,
+    "ordinary_row_share": 0.7333847042958967,
+    "average_change_weeks_1_to_7": -0.16582943841137907,
+    "ratio_range_across_definitions": {
+      "search": [
+        0.188599559338752,
+        0.5267886850257623
+      ],
+      "shopping_pmax": [
+        0.4115207500842749,
+        0.7126744945688902
+      ],
+      "meta": [
+        0.4115207500842749,
+        0.6358275406944596
+      ]
+    },
+    "replication": [
+      {
+        "direction": "even quarters to odd quarters",
+        "slope": 1.34944445365552,
+        "low": 1.0343487879191309,
+        "high": 1.791301090500765
+      },
+      {
+        "direction": "odd quarters to even quarters",
+        "slope": 1.2068153817405116,
+        "low": 0.8484546793589915,
+        "high": 1.7367642948901985
+      }
+    ],
+    "ratios": {
+      "search": {
+        "n_switches": 65,
+        "own_ratio": 0.29184194780546246,
+        "own_ratio_error": 0.10875202121880274,
+        "ratio": 0.33498216255734214,
+        "ratio_low": 0.14471245222031098,
+        "ratio_high": 0.7499986454293638
+      },
+      "shopping_pmax": {
+        "n_switches": 46,
+        "own_ratio": 0.7585351666927992,
+        "own_ratio_error": 0.2581237959752277,
+        "ratio": 0.6365698840888022,
+        "ratio_low": 0.3172122251818362,
+        "ratio_high": 1.136560859800458
+      },
+      "meta": {
+        "n_switches": 77,
+        "own_ratio": 0.7288172608686164,
+        "own_ratio_error": 0.2262209779521222,
+        "ratio": 0.6358275406944596,
+        "ratio_low": 0.31161380899048613,
+        "ratio_high": 1.1580427203814865
+      }
+    }
+  },
+  "marginal_roas": {
+    "search": {
+      "n_brands": 46,
+      "median": 2.2873334769452063,
+      "median_before_calibration": 6.828224701527687,
+      "share_of_spend_below_break_even": 0.6652967971499779
+    },
+    "shopping_pmax": {
+      "n_brands": 81,
+      "median": 2.5010521704413122,
+      "median_before_calibration": 3.928951452080338,
+      "share_of_spend_below_break_even": 0.4110351390068426
+    },
+    "meta": {
+      "n_brands": 67,
+      "median": 2.0806987893292845,
+      "median_before_calibration": 3.2724263360104167,
+      "share_of_spend_below_break_even": 0.7523751171609183
+    }
+  },
+  "meta_versus_shopping": {
+    "n_brands_with_both": 59,
+    "n_brands_meta_higher": 31,
+    "median_ratio_of_higher_to_lower": 1.1637010719726837
+  },
+  "recommended": {
+    "shift_cap": 0.2,
+    "brand_plan": {
+      "weekly_moved_usd": 44500.22189039745,
+      "n_brands_moved": 74,
+      "weekly_gain_usd": 50521.288632176795,
+      "gain_low_usd": 11687.22379766379,
+      "gain_high_usd": 100917.3853645635,
+      "n_brands_losing": 0,
+      "unseen_gain_usd": 155666.17883944188,
+      "unseen_low_usd": 81816.73720858345,
+      "unseen_high_usd": 170892.14762725052,
+      "unseen_share_brands_positive": 0.5675675675675675
+    },
+    "balance_rule": {
+      "weekly_moved_usd": 45765.85064157849,
+      "n_brands_moved": 59,
+      "weekly_gain_usd": 8942.01542916467,
+      "gain_low_usd": -9060.144803343932,
+      "gain_high_usd": 20799.314837016966,
+      "n_brands_losing": 35,
+      "unseen_gain_usd": 76542.47735063515,
+      "unseen_low_usd": -9127.87394681739,
+      "unseen_high_usd": 136982.84678580702,
+      "unseen_share_brands_positive": 0.5932203389830508
+    },
+    "single_rule": {
+      "weekly_moved_usd": 45765.85064157849,
+      "n_brands_moved": 59,
+      "weekly_gain_usd": -31236.09754350318,
+      "gain_low_usd": -134348.0929356454,
+      "gain_high_usd": 63392.25348219306,
+      "n_brands_losing": 40,
+      "unseen_gain_usd": -57086.0076957505,
+      "unseen_low_usd": -116967.85108531053,
+      "unseen_high_usd": 41381.860312098666,
+      "unseen_share_brands_positive": 0.6271186440677966
+    },
+    "gain_share_of_net_sales": 0.004406512211019659,
+    "moved_share_of_spend": 0.03253143127186671,
+    "n_brands_for_80pct_of_gain": 11,
+    "brands_raising": {
+      "search": 16,
+      "shopping_pmax": 39,
+      "meta": 32
+    },
+    "brands_cutting": {
+      "search": 29,
+      "shopping_pmax": 35,
+      "meta": 27
+    },
+    "net_change_usd": {
+      "search": -7174.348816460679,
+      "shopping_pmax": -1978.5155105305012,
+      "meta": 9152.864326991155
+    }
+  },
+  "geo_test": {
+    "n_brands_testable": 9,
+    "best_single_brand": {
+      "power": 0.9314566216947799,
+      "minimum_detectable_drop": 0.2522447652846611,
+      "expected_drop": 0.30079780426180946
+    },
+    "recommended": {
+      "test_weeks": 4.0,
+      "n_brands": 1.0,
+      "minimum_detectable_drop": 0.2522447652846611,
+      "expected_drop": 0.30079780426180946,
+      "power": 0.9314566216947799,
+      "weekly_meta_spend_usd": 14355.524999999998,
+      "weekly_sales_at_risk_usd": 54321.72833194536
+    }
+  },
+  "run": {
+    "bootstrap_draws": 500,
+    "seed": 7,
+    "break_even_roas": 2.5
+  }
+}

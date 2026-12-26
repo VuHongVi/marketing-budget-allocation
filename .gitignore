@@ -1,0 +1,18 @@
+# Raw files and the warehouse are rebuilt by the pipeline; nothing here is needed in git
+data/
+dbt/target/
+dbt/logs/
+logs/
+dbt/dbt_packages/
+.user.yml
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Power BI Desktop writes these for each user
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

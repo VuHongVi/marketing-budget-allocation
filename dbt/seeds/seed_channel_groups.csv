@@ -1,0 +1,6 @@
+channel_group_key,channel_group_name,demand_role,is_optimised,sort_order,grouping_reason
+search,Google Search,Captures demand,true,1,One channel
+shopping_pmax,Google Shopping + PMax,Captures demand,true,2,Brands migrated Shopping campaigns into Performance Max during 2022 so splitting them would read a rename as a budget cut
+meta,Meta,Creates demand,true,3,One auction and one budget across Facebook and Instagram placements
+display_video,Display + YouTube,Creates demand,false,4,Small and irregular spend in most brands
+tiktok,TikTok,Creates demand,false,5,Only 10 of 90 businesses use it

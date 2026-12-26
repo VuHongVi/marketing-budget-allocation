@@ -1,0 +1,46 @@
+version: 2
+
+exposures:
+  - name: channel_effect_model
+    label: Channel effect model (Python)
+    type: ml
+    maturity: high
+    description: >
+      Reads two tables, estimates what each channel brings per business, and writes the model_output
+      Parquet files that the decision models pick up.
+    depends_on:
+      - ref('mart_model_input_weekly')
+      - ref('mart_geo_weekly')
+    owner:
+      name: Vu Hong Vi
+
+  - name: budget_decision_report
+    label: Budget decision report (Power BI)
+    type: dashboard
+    maturity: high
+    url: https://github.com/VuHongVi/marketing-budget-allocation/tree/main/powerbi
+    description: Where the next dollar should go, a live budget simulator, the evidence and the data quality.
+    depends_on:
+      - ref('dim_brand')
+      - ref('dim_channel')
+      - ref('dim_channel_group')
+      - ref('dim_date')
+      - ref('dim_strategy')
+      - ref('dim_shift_cap')
+      - ref('fct_sales_daily')
+      - ref('fct_channel_daily')
+      - ref('fct_brand_baseline')
+      - ref('fct_channel_response')
+      - ref('fct_response_draw')
+      - ref('fct_budget_plan')
+      - ref('fct_plan_gain')
+      - ref('fct_channel_switch')
+      - ref('fct_geo_test_design')
+      - ref('mart_portfolio_gain')
+      - ref('mart_switch_ratio')
+      - ref('mart_event_study')
+      - ref('mart_forecast_accuracy')
+      - ref('mart_order_reconciliation')
+      - ref('mart_data_quality_issue')
+    owner:
+      name: Vu Hong Vi

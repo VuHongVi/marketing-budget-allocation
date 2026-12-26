@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_conjura__brand_day
+    description: Sales of one time series on one day. Same grain as the source, typed and renamed.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [series_id, date_day]
+      - expression_is_true:
+          name: country_rows_belong_to_one_currency_per_day
+          arguments:
+            expression: currency_code is not null
+    columns:
+      - name: series_id
+        description: One brand in one territory.
+        data_tests: [not_null]
+      - name: brand_id
+        description: Hashed brand id. 93 distinct values, of which 90 are separate businesses.
+        data_tests: [not_null]
+      - name: is_rollup
+        description: >
+          True for 'All Territories'. These rows already contain the country rows, so the two are
+          never summed together.
+        data_tests: [not_null]
+      - name: date_day
+        description: Calendar day.
+        data_tests: [not_null]
+      - name: currency_code
+        description: Reporting currency.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_fx_monthly')
+                field: currency_code
+      - name: orders
+        description: All purchases.
+        data_tests: [not_null, non_negative]
+      - name: net_sales_local
+        description: Gross sales minus discounts, in local currency.
+        data_tests: [not_null]
+
+  - name: stg_conjura__channel_day
+    description: >
+      The 27 channel columns of the source as rows. Grain is time series x day x channel. Empty
+      cells stay empty here; int_channel_day__classified decides what they mean.
+    columns:
+      - name: channel_key
+        description: Column prefix in the source.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_channels')
+                field: channel_key
+      - name: spend_local
+        description: Spend in local currency, empty when the source is empty.
+        data_tests: [non_negative]

@@ -1,0 +1,617 @@
+version: 2
+
+# Contracts are enforced: a renamed column or a changed type stops the build here instead of
+# breaking a report later.
+models:
+  - name: dim_brand
+    description: >
+      One row per real business. 90 of the 93 ids in the source: three are extra accounts of a
+      business that is already here.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Hashed id from the source, used as the key.
+        data_tests: [not_null, unique]
+      - name: brand_label
+        data_type: varchar
+        description: >
+          Readable name, for example 'Apparel 07'. Made from the vertical and the order of first
+          appearance.
+        data_tests: [not_null, unique]
+      - name: vertical_group
+        data_type: varchar
+        description: Vertical, with verticals of fewer than five businesses grouped as 'Other verticals'.
+        data_tests: [not_null]
+      - name: vertical
+        data_type: varchar
+        description: Vertical from the source.
+        data_tests: [not_null]
+      - name: subvertical
+        data_type: varchar
+        description: Sub-vertical from the source.
+        data_tests: [not_null]
+      - name: primary_territory
+        data_type: varchar
+        description: Main country according to the source.
+      - name: currency_code
+        data_type: varchar
+        description: Reporting currency.
+        data_tests: [not_null]
+      - name: first_date
+        data_type: date
+        description: First day with data.
+        data_tests: [not_null]
+      - name: last_date
+        data_type: date
+        description: Last day with data.
+        data_tests: [not_null]
+      - name: n_days
+        data_type: integer
+        description: Days with data.
+        data_tests: [not_null]
+      - name: n_countries_reported
+        data_type: integer
+        description: Countries the business reports separately. 0 means only the total.
+        data_tests: [not_null]
+      - name: size_band
+        data_type: varchar
+        description: Net sales over the last 52 weeks, in bands.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Under $1M", "$1M to $5M", "$5M to $20M", "Over $20M"]
+      - name: size_band_sort
+        data_type: integer
+        description: Sort order of size_band.
+        data_tests: [not_null]
+      - name: net_sales_usd_last_52w
+        data_type: double
+        description: Net sales over the last 52 weeks in US dollars.
+        data_tests: [not_null, non_negative]
+
+  - name: dim_channel
+    description: The nine paid channels of the source.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: channel_key
+        data_type: varchar
+        description: Column prefix in the source.
+        data_tests: [not_null, unique]
+      - name: channel_name
+        data_type: varchar
+        description: Name for reports.
+        data_tests: [not_null]
+      - name: platform
+        data_type: varchar
+        description: Google, Meta or TikTok.
+        data_tests: [not_null]
+      - name: channel_group_key
+        data_type: varchar
+        description: Channel group. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: channel_sort
+        data_type: integer
+        description: Sort order.
+        data_tests: [not_null]
+
+  - name: dim_channel_group
+    description: The five groups the model works with. The reason for each grouping is in the seed.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: channel_group_key
+        data_type: varchar
+        description: Key.
+        data_tests: [not_null, unique]
+      - name: channel_group_name
+        data_type: varchar
+        description: Name for reports.
+        data_tests: [not_null]
+      - name: demand_role
+        data_type: varchar
+        description: Whether the group mostly captures or creates demand.
+        data_tests: [not_null]
+      - name: is_optimised
+        data_type: boolean
+        description: True for the three groups with enough data to steer a budget.
+        data_tests: [not_null]
+      - name: channel_group_sort
+        data_type: integer
+        description: Sort order.
+        data_tests: [not_null]
+      - name: grouping_reason
+        data_type: varchar
+        description: Why these channels are one group.
+        data_tests: [not_null]
+
+  - name: dim_territory
+    description: Countries that appear in country rows.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: territory_key
+        data_type: varchar
+        description: Country name as in the source.
+        data_tests: [not_null, unique]
+      - name: territory_name
+        data_type: varchar
+        description: Country name for reports.
+        data_tests: [not_null]
+      - name: iso_code
+        data_type: varchar
+        description: ISO 3166 code.
+        data_tests: [not_null]
+      - name: region
+        data_type: varchar
+        description: World region.
+        data_tests: [not_null]
+
+  - name: dim_date
+    description: One row per day from the first to the last calendar year in the data.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_day
+        data_type: date
+        description: Calendar day.
+        data_tests: [not_null, unique]
+      - name: week_start_date
+        data_type: date
+        description: Monday of the week.
+        data_tests: [not_null]
+      - name: month_start_date
+        data_type: date
+        description: First day of the month.
+        data_tests: [not_null]
+      - name: month_label
+        data_type: varchar
+        description: For example 'Nov 2023'.
+        data_tests: [not_null]
+      - name: quarter_start_date
+        data_type: date
+        description: First day of the quarter.
+        data_tests: [not_null]
+      - name: quarter_label
+        data_type: varchar
+        description: For example '2023 Q4'.
+        data_tests: [not_null]
+      - name: calendar_year
+        data_type: integer
+        description: Year.
+        data_tests: [not_null]
+      - name: month_number
+        data_type: integer
+        description: >
+          1 to 12.
+        data_tests: [not_null]
+      - name: weekday_number
+        data_type: integer
+        description: >
+          1 is Monday, 7 is Sunday.
+        data_tests: [not_null]
+      - name: is_peak_season
+        data_type: boolean
+        description: November and December.
+        data_tests: [not_null]
+
+  - name: fct_sales_daily
+    description: >
+      Sales of each business per day, all countries together. Grain: business x day.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, date_day]
+      - expression_is_true:
+          name: new_orders_never_exceed_orders
+          arguments:
+            expression: "new_orders <= orders"
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: date_day
+        data_type: date
+        description: Day. Joins to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_date')"
+                field: date_day
+      - name: orders
+        data_type: bigint
+        description: Orders.
+        data_tests: [not_null, non_negative]
+      - name: new_orders
+        data_type: bigint
+        description: First orders of new customers.
+        data_tests: [non_negative]
+      - name: units
+        data_type: bigint
+        description: Units sold.
+        data_tests: [non_negative]
+      - name: gross_sales_usd
+        data_type: double
+        description: Sales at list price.
+        data_tests: [not_null, non_negative]
+      - name: discount_usd
+        data_type: double
+        description: Discounts given.
+        data_tests: [not_null]
+      - name: net_sales_usd
+        data_type: double
+        description: Sales after discounts, in US dollars at the average rate of the month.
+        data_tests: [not_null]
+      - name: new_net_sales_usd
+        data_type: double
+        description: Net sales from first orders.
+      - name: unpaid_visits
+        data_type: bigint
+        description: >
+          Organic search plus direct clicks: a proxy for demand that was not bought.
+        data_tests: [not_null, non_negative]
+
+  - name: fct_channel_daily
+    description: >
+      Paid media per channel and day. Grain: business x day x channel, only days with any
+      activity. Incremental: every run replaces the last 28 days, because platforms restate recent
+      numbers.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, date_day, channel_key]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: date_day
+        data_type: date
+        description: Day. Joins to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_date')"
+                field: date_day
+      - name: channel_key
+        data_type: varchar
+        description: Channel. Joins to dim_channel.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel')"
+                field: channel_key
+      - name: channel_group_key
+        data_type: varchar
+        description: Channel group. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: spend_usd
+        data_type: double
+        description: Spend in US dollars.
+        data_tests: [not_null, non_negative]
+      - name: clicks
+        data_type: bigint
+        description: Clicks reported by the platform.
+        data_tests: [not_null, non_negative]
+      - name: impressions
+        data_type: bigint
+        description: Impressions reported by the platform.
+        data_tests: [not_null, non_negative]
+      - name: tracking_gap
+        data_type: varchar
+        description: Clicks without spend, spend without clicks, or none.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["none", spend_without_clicks, clicks_without_spend]
+
+  - name: fct_geo_sales_daily
+    description: >
+      Sales per country for the businesses that report countries. Never add this to
+      fct_sales_daily: the total there already contains these orders.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, territory_key, date_day]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: territory_key
+        data_type: varchar
+        description: Country. Joins to dim_territory.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_territory')"
+                field: territory_key
+      - name: date_day
+        data_type: date
+        description: Day. Joins to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_date')"
+                field: date_day
+      - name: orders
+        data_type: bigint
+        description: Orders.
+        data_tests: [not_null, non_negative]
+      - name: new_orders
+        data_type: bigint
+        description: First orders of new customers.
+        data_tests: [non_negative]
+      - name: net_sales_usd
+        data_type: double
+        description: Net sales in US dollars.
+        data_tests: [not_null]
+
+  - name: mart_model_input_weekly
+    description: >
+      The only sales and spend table that the Python model reads. Grain: business x complete
+      Monday-to-Sunday week. Money is in local currency so that exchange rates cannot look like
+      sales changes.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, week_start_date]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: week_start_date
+        data_type: date
+        description: Monday.
+        data_tests: [not_null]
+      - name: week_index
+        data_type: integer
+        description: >
+          1 for the first week of the business.
+        data_tests: [not_null]
+      - name: n_weeks
+        data_type: integer
+        description: Weeks available for the business.
+        data_tests: [not_null]
+      - name: weeks_from_end
+        data_type: integer
+        description: >
+          1 for the latest week.
+        data_tests: [not_null]
+      - name: orders
+        data_type: bigint
+        description: Orders.
+        data_tests: [not_null, non_negative]
+      - name: new_orders
+        data_type: bigint
+        description: First orders.
+      - name: net_sales_local
+        data_type: double
+        description: Net sales, local currency.
+        data_tests: [not_null]
+      - name: gross_sales_local
+        data_type: double
+        description: Gross sales, local currency.
+        data_tests: [not_null, non_negative]
+      - name: discount_rate
+        data_type: double
+        description: Discount as a share of gross sales.
+      - name: unpaid_visits
+        data_type: bigint
+        description: Organic plus direct clicks.
+        data_tests: [not_null, non_negative]
+      - name: spend_search_local
+        data_type: double
+        description: Weekly spend on Google Search, local currency.
+        data_tests: [not_null, non_negative]
+      - name: spend_shopping_pmax_local
+        data_type: double
+        description: Weekly spend on Google Shopping and PMax, local currency.
+        data_tests: [not_null, non_negative]
+      - name: spend_meta_local
+        data_type: double
+        description: Weekly spend on Meta, local currency.
+        data_tests: [not_null, non_negative]
+      - name: spend_display_video_local
+        data_type: double
+        description: Weekly spend on Display and YouTube, local currency.
+        data_tests: [not_null, non_negative]
+      - name: spend_tiktok_local
+        data_type: double
+        description: Weekly spend on TikTok, local currency.
+        data_tests: [not_null, non_negative]
+      - name: usd_per_unit
+        data_type: double
+        description: US dollars per unit of local currency, monthly average.
+        data_tests: [not_null]
+
+  - name: mart_geo_weekly
+    description: Orders and Meta spend per country and complete week. Input for the test design.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, territory_key, week_start_date]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: territory_key
+        data_type: varchar
+        description: Country. Joins to dim_territory.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_territory')"
+                field: territory_key
+      - name: week_start_date
+        data_type: date
+        description: Monday.
+        data_tests: [not_null]
+      - name: orders
+        data_type: bigint
+        description: Orders.
+        data_tests: [not_null, non_negative]
+      - name: meta_spend_usd
+        data_type: double
+        description: Meta spend in US dollars.
+        data_tests: [not_null, non_negative]
+
+  - name: mart_null_spend_audit
+    description: Every channel cell of the brand totals, split by the reason it is empty or filled.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [channel_key, spend_status]
+    columns:
+      - name: channel_key
+        data_type: varchar
+        description: Channel. Joins to dim_channel.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel')"
+                field: channel_key
+      - name: spend_status
+        data_type: varchar
+        description: Reason, see int_channel_day__classified.
+        data_tests: [not_null]
+      - name: n_cells
+        data_type: bigint
+        description: Business-days.
+        data_tests: [not_null]
+      - name: n_missing_cells
+        data_type: hugeint
+        description: Of these, empty in the source.
+        data_tests: [not_null]
+      - name: n_clicks_without_spend
+        data_type: hugeint
+        description: Of these, with clicks but no spend.
+        data_tests: [not_null]
+      - name: n_spend_without_clicks
+        data_type: hugeint
+        description: Of these, with spend but no clicks.
+        data_tests: [not_null]
+
+  - name: mart_order_reconciliation
+    description: From the naive order total to the real one, step by step.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: step_sort
+        data_type: integer
+        description: Order of the steps.
+        data_tests: [not_null, unique]
+      - name: step_name
+        data_type: varchar
+        description: What happens in this step.
+        data_tests: [not_null]
+      - name: orders
+        data_type: bigint
+        description: Orders added or removed.
+        data_tests: [not_null]
+
+  - name: mart_data_quality_issue
+    description: >
+      Every defect found in the source, how often it occurs, what was done, and which test guards
+      it.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: issue_sort
+        data_type: integer
+        description: Order.
+        data_tests: [not_null, unique]
+      - name: issue
+        data_type: varchar
+        description: The defect in plain words.
+        data_tests: [not_null]
+      - name: n_affected
+        data_type: bigint
+        description: How many rows, cells or ids.
+        data_tests: [not_null, non_negative]
+      - name: unit
+        data_type: varchar
+        description: What n_affected counts.
+        data_tests: [not_null]
+      - name: treatment
+        data_type: varchar
+        description: What was done.
+        data_tests: [not_null]
+      - name: guarded_by
+        data_type: varchar
+        description: Name of the test that fails if the treatment stops working.
+        data_tests: [not_null]

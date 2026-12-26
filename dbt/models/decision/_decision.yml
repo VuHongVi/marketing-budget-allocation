@@ -1,0 +1,658 @@
+version: 2
+
+# Contracts are enforced: a renamed column or a changed type stops the build here instead of
+# breaking a report later.
+models:
+  - name: dim_strategy
+    description: The plan and the two simple rules it is compared with.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: strategy_key
+        data_type: varchar
+        description: Key.
+        data_tests: [not_null, unique]
+      - name: strategy_name
+        data_type: varchar
+        description: Name for reports.
+        data_tests: [not_null]
+      - name: strategy_sort
+        data_type: integer
+        description: Sort order.
+        data_tests: [not_null]
+      - name: what_it_does
+        data_type: varchar
+        description: One-sentence explanation.
+        data_tests: [not_null]
+
+  - name: dim_shift_cap
+    description: The caps the plan was solved for.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: shift_cap_key
+        data_type: integer
+        description: Largest allowed change of a channel, in percent.
+        data_tests: [not_null, unique]
+      - name: shift_cap_label
+        data_type: varchar
+        description: For example 'up to 20%'.
+        data_tests: [not_null]
+
+  - name: fct_brand_baseline
+    description: >
+      The average week that each decision starts from. Grain: business.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: planning_start_date
+        data_type: date
+        description: First week of the 52-week average.
+        data_tests: [not_null]
+      - name: planning_weeks
+        data_type: integer
+        description: Weeks in the average.
+        data_tests: [not_null]
+      - name: weekly_orders
+        data_type: double
+        description: Orders per week.
+        data_tests: [not_null, non_negative]
+      - name: weekly_net_sales_usd
+        data_type: double
+        description: Net sales per week.
+        data_tests: [not_null, non_negative]
+      - name: weekly_spend_usd
+        data_type: double
+        description: Paid media spend per week, all channels.
+        data_tests: [not_null, non_negative]
+
+  - name: fct_channel_response
+    description: >
+      What the next dollar brings. Grain: business x channel group in use.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, channel_group_key]
+      - expression_is_true:
+          name: marginal_roas_lies_inside_its_interval
+          arguments:
+            expression: "marginal_roas is null or marginal_roas between marginal_roas_low and marginal_roas_high or marginal_roas < 0.05"
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: channel_group_key
+        data_type: varchar
+        description: Channel group. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: is_movable
+        data_type: boolean
+        description: >
+          True when the plan may change this budget: a steerable group with at least 5% of the
+          spend.
+        data_tests: [not_null]
+      - name: weekly_spend_usd
+        data_type: double
+        description: Current weekly spend.
+        data_tests: [not_null, non_negative]
+      - name: spend_share
+        data_type: double
+        description: Share of the business's paid media.
+        data_tests: [not_null, non_negative]
+      - name: scale_usd
+        data_type: double
+        description: Typical weekly spend while the channel is on. Sets where returns start to flatten.
+        data_tests: [not_null, non_negative]
+      - name: slope
+        data_type: double
+        description: Effect on ln(net sales) of ln(1 + spend / scale), after calibration on real switches.
+        data_tests: [not_null, non_negative]
+      - name: slope_before_calibration
+        data_type: double
+        description: The same effect from the regression alone.
+        data_tests: [not_null, non_negative]
+      - name: marginal_roas
+        data_type: double
+        description: Net sales from the next dollar. Empty for channels without a measurable weekly effect.
+      - name: marginal_roas_low
+        data_type: double
+        description: Lower end of the 95% interval.
+      - name: marginal_roas_high
+        data_type: double
+        description: Upper end of the 95% interval.
+
+  - name: fct_response_draw
+    description: >
+      200 bootstrap versions of every movable effect, for live intervals in the simulator. Grain:
+      draw x business x channel group.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [draw_number, brand_key, channel_group_key]
+    columns:
+      - name: draw_number
+        data_type: integer
+        description: >
+          1 to 200.
+        data_tests: [not_null]
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: channel_group_key
+        data_type: varchar
+        description: Channel group. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: slope
+        data_type: double
+        description: Effect in this version, see fct_channel_response.
+        data_tests: [not_null, non_negative]
+
+  - name: fct_budget_plan
+    description: >
+      The recommended weekly budget. Grain: business x movable channel group x cap.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, channel_group_key, shift_cap_key]
+      - expression_is_true:
+          name: no_channel_moves_more_than_the_cap
+          arguments:
+            expression: "abs(change_usd) <= current_usd * shift_cap_key / 100 + 0.01"
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: channel_group_key
+        data_type: varchar
+        description: Channel group. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: shift_cap_key
+        data_type: integer
+        description: Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_shift_cap')"
+                field: shift_cap_key
+      - name: current_usd
+        data_type: double
+        description: Current weekly spend.
+        data_tests: [not_null, non_negative]
+      - name: planned_usd
+        data_type: double
+        description: Recommended weekly spend.
+        data_tests: [not_null, non_negative]
+      - name: change_usd
+        data_type: double
+        description: Recommended minus current.
+        data_tests: [not_null]
+
+  - name: fct_plan_gain
+    description: >
+      Extra weekly net sales per business. Grain: business x strategy x cap.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, strategy_key, shift_cap_key]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: strategy_key
+        data_type: varchar
+        description: Joins to dim_strategy.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_strategy')"
+                field: strategy_key
+      - name: shift_cap_key
+        data_type: integer
+        description: Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_shift_cap')"
+                field: shift_cap_key
+      - name: weekly_gain_usd
+        data_type: double
+        description: Expected extra net sales per week.
+        data_tests: [not_null]
+      - name: gain_low_usd
+        data_type: double
+        description: Lower end of the 95% interval.
+        data_tests: [not_null]
+      - name: gain_high_usd
+        data_type: double
+        description: Upper end of the 95% interval.
+        data_tests: [not_null]
+
+  - name: mart_portfolio_gain
+    description: >
+      Extra weekly net sales of all businesses together, from the model and from an independent
+      judge on unseen quarters. Grain: strategy x cap.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [strategy_key, shift_cap_key]
+      - expression_is_true:
+          name: gain_lies_inside_its_interval
+          arguments:
+            expression: "weekly_gain_usd between gain_low_usd and gain_high_usd"
+    columns:
+      - name: strategy_key
+        data_type: varchar
+        description: Joins to dim_strategy.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_strategy')"
+                field: strategy_key
+      - name: shift_cap_key
+        data_type: integer
+        description: Largest allowed change of any channel, in percent. Joins to dim_shift_cap.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_shift_cap')"
+                field: shift_cap_key
+      - name: weekly_moved_usd
+        data_type: double
+        description: Money that changes channel per week.
+        data_tests: [not_null, non_negative]
+      - name: n_brands_moved
+        data_type: integer
+        description: Businesses with a change.
+        data_tests: [not_null]
+      - name: n_brands_losing
+        data_type: integer
+        description: Businesses the model expects to lose sales.
+        data_tests: [not_null]
+      - name: weekly_gain_usd
+        data_type: double
+        description: Expected extra net sales per week.
+        data_tests: [not_null]
+      - name: gain_low_usd
+        data_type: double
+        description: Lower end of the 95% interval.
+        data_tests: [not_null]
+      - name: gain_high_usd
+        data_type: double
+        description: Upper end of the 95% interval.
+        data_tests: [not_null]
+      - name: unseen_gain_usd
+        data_type: double
+        description: >
+          The same plan type chosen on half of the quarters and judged on the other half by
+          separate regressions per business.
+        data_tests: [not_null]
+      - name: unseen_low_usd
+        data_type: double
+        description: Lower end of the 95% interval.
+        data_tests: [not_null]
+      - name: unseen_high_usd
+        data_type: double
+        description: Upper end of the 95% interval.
+        data_tests: [not_null]
+      - name: unseen_share_brands_positive
+        data_type: double
+        description: Share of businesses with a gain according to the independent judge.
+        data_tests: [not_null]
+
+  - name: fct_channel_switch
+    description: >
+      Natural experiments: a business stopped or started one channel while the rest of its budget
+      held still. Grain: one switch.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, channel_group_key, switch_week_start_date]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: channel_group_key
+        data_type: varchar
+        description: The channel that was switched. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: switch_week_start_date
+        data_type: date
+        description: First week after the switch.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_date')"
+                field: date_day
+      - name: direction
+        data_type: varchar
+        description: off or on.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["off", "on"]
+      - name: observed_change
+        data_type: double
+        description: >
+          Net sales in the 4 weeks after against the 4 weeks before, compared with other
+          businesses in the same weeks.
+        data_tests: [not_null]
+      - name: regression_change
+        data_type: double
+        description: What the regression alone expected.
+        data_tests: [not_null]
+      - name: trend_before
+        data_type: double
+        description: >
+          The same comparison one step earlier. Should be near zero. Empty when history is too
+          short.
+
+  - name: mart_switch_ratio
+    description: >
+      Observed effect of real switches divided by the effect the regression expected. Grain:
+      channel group.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: channel_group_key
+        data_type: varchar
+        description: Channel group. Joins to dim_channel_group.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: "ref('dim_channel_group')"
+                field: channel_group_key
+      - name: n_switches
+        data_type: integer
+        description: Switches found.
+        data_tests: [not_null]
+      - name: own_ratio
+        data_type: double
+        description: Ratio from this channel's switches alone.
+        data_tests: [not_null]
+      - name: calibration_ratio
+        data_type: double
+        description: Ratio used in the model, after the channels borrow strength from each other.
+        data_tests: [not_null, non_negative]
+      - name: ratio_low
+        data_type: double
+        description: Lower end of the 95% interval.
+        data_tests: [not_null]
+      - name: ratio_high
+        data_type: double
+        description: Upper end of the 95% interval.
+        data_tests: [not_null]
+      - name: lowest_ratio_any_definition
+        data_type: double
+        description: Lowest value over six definitions of a switch.
+        data_tests: [not_null]
+      - name: highest_ratio_any_definition
+        data_type: double
+        description: Highest value over six definitions of a switch.
+        data_tests: [not_null]
+
+  - name: mart_event_study
+    description: >
+      Average path of net sales around a switch, shown as a switch-off. Grain: week relative to
+      the switch.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: week_from_switch
+        data_type: integer
+        description: >
+          0 is the first week after the switch.
+        data_tests: [not_null, unique]
+      - name: sales_change
+        data_type: double
+        description: Net sales against the 4 weeks before the switch and against other businesses.
+        data_tests: [not_null]
+      - name: change_low
+        data_type: double
+        description: Lower end of the 95% interval.
+        data_tests: [not_null]
+      - name: change_high
+        data_type: double
+        description: Upper end of the 95% interval.
+        data_tests: [not_null]
+      - name: n_switches
+        data_type: integer
+        description: Switches with complete data in the whole window.
+        data_tests: [not_null]
+
+  - name: mart_forecast_accuracy
+    description: >
+      Forecast error on the last 8 weeks of every business, which no model had seen. Grain:
+      candidate model.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: model_key
+        data_type: varchar
+        description: Key.
+        data_tests: [not_null, unique]
+      - name: model_name
+        data_type: varchar
+        description: Name for reports.
+        data_tests: [not_null]
+      - name: model_sort
+        data_type: integer
+        description: Sort order, from simple to complex.
+        data_tests: [not_null]
+      - name: median_ape
+        data_type: double
+        description: Median absolute percentage error.
+        data_tests: [not_null, non_negative]
+      - name: mean_ape
+        data_type: double
+        description: Mean absolute percentage error.
+        data_tests: [not_null, non_negative]
+      - name: share_brands_better_than_naive
+        data_type: double
+        description: Share of businesses where the model beats 'same as the last 8 weeks'.
+        data_tests: [not_null]
+
+  - name: fct_holdout_week
+    description: >
+      Forecast against reality in the holdout. Grain: business x week.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, week_start_date]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: week_start_date
+        data_type: date
+        description: Monday.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_date')"
+                field: date_day
+      - name: actual_index
+        data_type: double
+        description: Net sales relative to the 8 weeks before the holdout. 1.10 is 10% higher.
+        data_tests: [not_null, non_negative]
+      - name: predicted_index
+        data_type: double
+        description: Forecast on the same scale.
+        data_tests: [not_null, non_negative]
+      - name: absolute_percentage_error
+        data_type: double
+        description: Error of the final model.
+        data_tests: [not_null, non_negative]
+      - name: naive_percentage_error
+        data_type: double
+        description: Error of 'same as the last 8 weeks'.
+        data_tests: [not_null, non_negative]
+
+  - name: fct_geo_test_design
+    description: >
+      What a test in one country could prove, from replays on past weeks. Grain: business x
+      country x test length.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [brand_key, territory_key, test_weeks]
+    columns:
+      - name: brand_key
+        data_type: varchar
+        description: Business. Joins to dim_brand.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_brand')"
+                field: brand_key
+      - name: territory_key
+        data_type: varchar
+        description: Country where Meta would be switched off. Joins to dim_territory.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('dim_territory')"
+                field: territory_key
+      - name: test_weeks
+        data_type: integer
+        description: Length of the test.
+        data_tests: [not_null]
+      - name: n_replays
+        data_type: integer
+        description: Past periods used to measure the noise.
+        data_tests: [not_null]
+      - name: n_control_countries
+        data_type: integer
+        description: Countries that serve as control.
+        data_tests: [not_null]
+      - name: weekly_orders
+        data_type: double
+        description: Orders per week in the test country.
+        data_tests: [not_null, non_negative]
+      - name: weekly_meta_spend_usd
+        data_type: double
+        description: Meta spend per week that would be paused.
+        data_tests: [not_null, non_negative]
+      - name: weekly_sales_at_risk_usd
+        data_type: double
+        description: Net sales per week that would be lost if Meta works as well as the model says.
+        data_tests: [not_null, non_negative]
+      - name: minimum_detectable_drop
+        data_type: double
+        description: Smallest drop the test finds in 80% of cases.
+        data_tests: [not_null, non_negative]
+      - name: expected_drop
+        data_type: double
+        description: Drop the model expects.
+        data_tests: [not_null, non_negative]
+      - name: power
+        data_type: double
+        description: Chance of finding the expected drop.
+        data_tests: [not_null, non_negative]

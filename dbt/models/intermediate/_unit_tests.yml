@@ -1,0 +1,75 @@
+version: 2
+
+# Unit tests run the SQL on a few invented rows, so they check the logic and not the data.
+unit_tests:
+  - name: classifies_every_empty_spend_cell
+    description: The four meanings of an empty cell, and the two ways tracking can contradict itself.
+    model: int_channel_day__classified
+    given:
+      - input: ref('stg_conjura__channel_day')
+        rows:
+          - {series_id: s1, channel_key: meta, date_day: 2024-01-01, spend_local: null, clicks: null}
+          - {series_id: s1, channel_key: meta, date_day: 2024-01-02, spend_local: 100, clicks: 9}
+          - {series_id: s1, channel_key: meta, date_day: 2024-01-03, spend_local: null, clicks: 5}
+          - {series_id: s1, channel_key: meta, date_day: 2024-01-04, spend_local: null, clicks: null}
+          - {series_id: s1, channel_key: meta, date_day: 2024-01-05, spend_local: 50, clicks: 0}
+          - {series_id: s1, channel_key: meta, date_day: 2024-01-06, spend_local: null, clicks: null}
+          - {series_id: s1, channel_key: tiktok, date_day: 2024-01-02, spend_local: null, clicks: null}
+    expect:
+      rows:
+        - {channel_key: meta, date_day: 2024-01-01, spend_local: 0, spend_status: outside_active, tracking_gap: none}
+        - {channel_key: meta, date_day: 2024-01-02, spend_local: 100, spend_status: active, tracking_gap: none}
+        - {channel_key: meta, date_day: 2024-01-03, spend_local: 0, spend_status: paused, tracking_gap: clicks_without_spend}
+        - {channel_key: meta, date_day: 2024-01-04, spend_local: 0, spend_status: paused, tracking_gap: none}
+        - {channel_key: meta, date_day: 2024-01-05, spend_local: 50, spend_status: active, tracking_gap: spend_without_clicks}
+        - {channel_key: meta, date_day: 2024-01-06, spend_local: 0, spend_status: outside_active, tracking_gap: none}
+        - {channel_key: tiktok, date_day: 2024-01-02, spend_local: 0, spend_status: never_used, tracking_gap: none}
+
+  - name: keeps_the_account_that_covers_most_countries
+    description: Of two accounts of one company the wider one stays. An unrelated brand is untouched.
+    model: int_brand_profile
+    given:
+      - input: ref('stg_conjura__brand_day')
+        rows:
+          - {brand_id: wide, territory_name: All Territories, is_rollup: true, date_day: 2024-01-01, currency_code: USD, net_sales_local: 300}
+          - {brand_id: wide, territory_name: UK, is_rollup: false, date_day: 2024-01-01, currency_code: USD, net_sales_local: 100}
+          - {brand_id: wide, territory_name: US, is_rollup: false, date_day: 2024-01-01, currency_code: USD, net_sales_local: 200}
+          - {brand_id: narrow, territory_name: All Territories, is_rollup: true, date_day: 2024-01-01, currency_code: USD, net_sales_local: 100}
+          - {brand_id: narrow, territory_name: UK, is_rollup: false, date_day: 2024-01-01, currency_code: USD, net_sales_local: 100}
+          - {brand_id: other, territory_name: All Territories, is_rollup: true, date_day: 2024-01-01, currency_code: USD, net_sales_local: 50}
+      - input: ref('int_brand_overlap')
+        rows:
+          - {brand_id: wide, other_brand_id: narrow}
+          - {brand_id: narrow, other_brand_id: wide}
+      - input: ref('seed_fx_monthly')
+        rows:
+          - {currency_code: USD, month_start: 2024-01-01, usd_per_unit: 1}
+    expect:
+      rows:
+        - {brand_id: wide, n_countries_reported: 2, is_duplicate: false, duplicate_of_brand_id: null, net_sales_usd_last_52w: 300}
+        - {brand_id: narrow, n_countries_reported: 1, is_duplicate: true, duplicate_of_brand_id: wide, net_sales_usd_last_52w: 100}
+        - {brand_id: other, n_countries_reported: 0, is_duplicate: false, duplicate_of_brand_id: null, net_sales_usd_last_52w: 50}
+
+  - name: drops_partial_weeks_and_sums_spend_by_group
+    description: A history that starts on a Sunday must not begin with a one-day week.
+    model: int_brand_week
+    given:
+      - input: ref('stg_conjura__brand_day')
+        rows:
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-07, orders: 99, net_sales_local: 999}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-08, orders: 1, net_sales_local: 10}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-09, orders: 1, net_sales_local: 10}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-10, orders: 1, net_sales_local: 10}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-11, orders: 1, net_sales_local: 10}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-12, orders: 1, net_sales_local: 10}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-13, orders: 1, net_sales_local: 10}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-14, orders: 1, net_sales_local: 10}
+      - input: ref('int_channel_day__classified')
+        rows:
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-07, channel_group_key: meta, spend_local: 500}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-08, channel_group_key: meta, spend_local: 3}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-09, channel_group_key: shopping_pmax, spend_local: 4}
+          - {brand_id: b, is_rollup: true, date_day: 2024-01-09, channel_group_key: shopping_pmax, spend_local: 2}
+    expect:
+      rows:
+        - {brand_id: b, week_start_date: 2024-01-08, n_days: 7, orders: 7, net_sales_local: 70, spend_meta_local: 3, spend_shopping_pmax_local: 6, spend_search_local: 0}

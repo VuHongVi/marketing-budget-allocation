@@ -1,0 +1,10 @@
+channel_key,channel_name,platform,channel_group_key,sort_order
+google_paid_search,Paid Search,Google,search,1
+google_shopping,Shopping,Google,shopping_pmax,2
+google_pmax,Performance Max,Google,shopping_pmax,3
+meta_facebook,Facebook,Meta,meta,4
+meta_instagram,Instagram,Meta,meta,5
+meta_other,Meta other,Meta,meta,6
+google_display,Display,Google,display_video,7
+google_video,YouTube,Google,display_video,8
+tiktok,TikTok,TikTok,tiktok,9

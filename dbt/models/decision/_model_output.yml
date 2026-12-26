@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: model_output
+    description: >
+      Parquet files written by `python -m budget_allocation`. dbt reads them back so that model
+      results pass the same tests as every other table before Power BI sees them.
+    config:
+      meta:
+        external_location: "read_parquet('data/model_output/{name}.parquet')"
+    tables:
+      - name: brand_baseline
+      - name: channel_response
+      - name: response_draws
+      - name: budget_plan
+      - name: plan_gain
+      - name: portfolio_gain
+      - name: switch_ratios
+      - name: switches
+      - name: event_study
+      - name: switch_sensitivity
+      - name: holdout_summary
+      - name: holdout_weekly
+      - name: geo_test_design
+      - name: geo_test_pooled

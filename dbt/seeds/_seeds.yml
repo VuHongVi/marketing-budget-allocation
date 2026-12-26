@@ -1,0 +1,51 @@
+version: 2
+
+seeds:
+  - name: seed_channels
+    description: The nine channels of the source and the group each belongs to.
+    columns:
+      - name: channel_key
+        data_tests: [not_null, unique]
+      - name: channel_group_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_channel_groups')
+                field: channel_group_key
+
+  - name: seed_channel_groups
+    description: Channel groups used by the model, with the reason for each grouping.
+    columns:
+      - name: channel_group_key
+        data_tests: [not_null, unique]
+
+  - name: seed_fx_monthly
+    description: >
+      US dollars per unit of currency, monthly average. European Central Bank reference rates; World
+      Bank annual average for the Chilean peso. Built by ingestion/build_fx_seed.py.
+    config:
+      column_types:
+        currency_code: varchar
+        month_start: date
+        usd_per_unit: double
+        rate_source: varchar
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [currency_code, month_start]
+    columns:
+      - name: usd_per_unit
+        data_tests: [not_null, non_negative]
+
+  - name: seed_territories
+    description: ISO codes and regions for the territory names of the source.
+    columns:
+      - name: territory_name
+        data_tests: [not_null, unique]
+
+  - name: seed_strategies
+    description: The plan and the two simple rules it is compared with.
+    columns:
+      - name: strategy_key
+        data_tests: [not_null, unique]

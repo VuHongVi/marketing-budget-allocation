@@ -1,0 +1,47 @@
+name: budget_allocation
+version: "1.0.0"
+config-version: 2
+profile: budget_allocation
+require-dbt-version: [">=1.10.5", "<2.0.0"]
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target"]
+
+vars:
+  # Rows re-read on each incremental run of fct_channel_daily: ad platforms restate recent days.
+  lookback_days: 28
+  # Column prefixes in the source file. Adding a channel means one line here and one seed row.
+  paid_channels:
+    - google_paid_search
+    - google_shopping
+    - google_pmax
+    - google_display
+    - google_video
+    - meta_facebook
+    - meta_instagram
+    - meta_other
+    - tiktok
+  channel_groups: [search, shopping_pmax, meta, display_video, tiktok]
+
+models:
+  budget_allocation:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+    # Tables built from the Python model output. Run after the model: dbt build --select decision
+    decision:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  budget_allocation:
+    +schema: reference
