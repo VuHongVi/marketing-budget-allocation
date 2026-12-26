@@ -44,6 +44,7 @@ TUNING_WINDOWS = [16, 24, 32]  # each window is the 8 weeks starting this many w
 
 PLANNING_WEEKS = 52  # current spend and sales = average of each brand's last 52 complete weeks
 MIN_SPEND_SHARE = 0.05  # a channel below 5% of spend is left alone
+MIN_AD_SHARE = 0.01  # so is a brand whose ads cost less than 1% of net sales: too little to steer by
 SHIFT_CAPS = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
 RECOMMENDED_CAP = 0.20
 

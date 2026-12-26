@@ -22,7 +22,7 @@ table Response
 
 		annotation SummarizationSetBy = User
 
-	/// True when the plan may change this budget: a steerable group with at least 5% of the spend.
+	/// True when the plan may change this budget: a steerable group with at least 5% of the spend, in a business that spends at least 1% of its net sales on ads.
 	column is_movable
 		dataType: boolean
 		isHidden

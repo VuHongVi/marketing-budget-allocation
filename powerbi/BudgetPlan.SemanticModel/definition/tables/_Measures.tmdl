@@ -344,7 +344,7 @@ table _Measures
 		displayFolder: 5 Simulator
 		lineageTag: 81e29c9f-fa0c-554f-ad98-3027f823f530
 
-	/// Change of weekly spend in this scenario. A channel changes only where it has at least 5% of the budget.
+	/// Change of weekly spend in this scenario. A channel changes only where it has at least 5% of the budget, and only in businesses that spend at least 1% of net sales on ads.
 	measure 'Simulated Spend Change' =
 			VAR Search = [Search Change Selected]
 			VAR Shopping = [Shopping Change Selected]

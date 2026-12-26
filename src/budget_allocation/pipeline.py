@@ -267,8 +267,8 @@ def analyse(pool: Executor) -> dict:
     draws, ratio_draws = estimator.draws()
 
     baseline, spend, scale = economics.planning_baseline(weekly, panel)
-    movable = economics.can_be_moved(spend)
     sales = baseline["weekly_net_sales_usd"].to_numpy()
+    movable = economics.can_be_moved(spend, sales)
     money = Money(sales, spend, scale)
     portfolio, plan_gain, budget_plan = evaluate_plans(estimator, money, movable, effects, draws)
     marginal = economics.marginal_roas(effects, sales, money.spend, money.scale)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .config import GROUPS, MIN_SPEND_SHARE, OPTIMISED, PLANNING_WEEKS
+from .config import GROUPS, MIN_AD_SHARE, MIN_SPEND_SHARE, OPTIMISED, PLANNING_WEEKS
 from .features import Panel
 
 
@@ -35,11 +35,15 @@ def planning_baseline(weekly: pd.DataFrame, panel: Panel) -> tuple[pd.DataFrame,
     return baseline, spend, panel.scale * rate[:, None]
 
 
-def can_be_moved(spend: np.ndarray) -> np.ndarray:
-    """(brands, optimised groups) channels with a meaningful share of the brand's budget."""
+def can_be_moved(spend: np.ndarray, net_sales: np.ndarray) -> np.ndarray:
+    """(brands, optimised groups) channels that hold a real share of a budget that is itself real.
+
+    Effects are percentages of sales. For a brand that spends next to nothing on ads, even a small
+    percentage is a fortune per dollar, so its return would be an artefact of the model.
+    """
     total = spend.sum(axis=1, keepdims=True)
     share = np.divide(spend, total, out=np.zeros_like(spend), where=total > 0)
-    return share[:, : len(OPTIMISED)] >= MIN_SPEND_SHARE
+    return (share[:, : len(OPTIMISED)] >= MIN_SPEND_SHARE) & (total >= MIN_AD_SHARE * net_sales[:, None])
 
 
 def marginal_roas(

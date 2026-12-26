@@ -1,6 +1,6 @@
 import numpy as np
 
-from budget_allocation.economics import balance_rule, marginal_roas, relative_sales, single_rule
+from budget_allocation.economics import balance_rule, can_be_moved, marginal_roas, relative_sales, single_rule
 
 SLOPE = np.array([[0.2, 0.5, 0.3], [0.1, 0.3, 0.4]])
 SPEND = np.array([[500.0, 4000, 9000], [300.0, 6000, 1500]])
@@ -23,6 +23,13 @@ def test_unused_channel_has_no_return_and_no_effect():
     more = SPEND.copy()
     more[1, 0] *= 10
     assert relative_sales(SLOPE, SPEND, more, SCALE)[1] == 1.0
+
+
+def test_only_real_channels_of_real_budgets_can_be_moved():
+    spend = np.array([[40.0, 460, 500, 0, 0], [100.0, 400, 500, 0, 0], [0.0, 0, 0, 0, 0]])
+    net_sales = np.array([20_000.0, 200_000.0, 5_000.0])  # ads are 5%, 0.5% and 0% of net sales
+    expected = [[False, True, True], [False, False, False], [False, False, False]]
+    np.testing.assert_array_equal(can_be_moved(spend, net_sales), expected)
 
 
 def test_same_spend_means_same_sales():
