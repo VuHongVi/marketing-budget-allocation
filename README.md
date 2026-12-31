@@ -235,7 +235,7 @@ dbt build --select decision       # model output to decision tables, with every 
 
 ## Use of AI
 
-I used AI to write code, tests and text in this project. The questions, the metric definitions and the conclusions are my responsibility. Every number can be rebuilt from the raw file.
+I used AI to write code, tests and text in this project. The questions, the metric definitions and the conclusions are my responsibility. [What the AI got wrong, and how it was caught](docs/ai_corrections.md). Every number can be rebuilt from the raw file.
 
 ## Data
 
