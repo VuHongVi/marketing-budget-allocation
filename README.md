@@ -240,3 +240,7 @@ I used AI to write code, tests and text in this project. The questions, the metr
 ## Data
 
 Anderson, A. (2024), *Multi-Region Marketing Mix Modeling (MMM) Dataset for Several eCommerce Brands*, figshare, [doi.org/10.6084/m9.figshare.25314841](https://doi.org/10.6084/m9.figshare.25314841), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tables in `powerbi/data` are derived from it. The shops are anonymous in the source. Names such as *Apparel 03* are made up from their category.
+
+## Licence
+
+Code: [MIT](LICENSE). Data: as stated above.
