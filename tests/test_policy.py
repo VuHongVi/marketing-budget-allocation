@@ -2,7 +2,7 @@ import numpy as np
 
 from budget_allocation.features import build_panel
 from budget_allocation.natural_experiments import build_market, find_switches, ordinary_rows
-from budget_allocation.policy import Estimator, Money
+from budget_allocation.policy import Estimator, Money, score_on_unseen_quarters
 
 
 def make_estimator(weekly):
@@ -16,6 +16,14 @@ def test_plan_and_judge_never_share_a_quarter(fair_market):
     for choose, judge in estimator.halves():
         assert not np.any(choose & judge)
         assert set(estimator.panel.block[choose] % 2) & set(estimator.panel.block[judge] % 2) == set()
+
+
+def test_each_plan_is_scored_with_the_effects_of_the_other_half():
+    first, second = np.array([1.0, 2.0]), np.array([10.0, 30.0])
+    halves = [(first, second, second[None]), (second, first, first[None])]
+    score, draws = score_on_unseen_quarters(halves, choose=np.copy, value=np.multiply)
+    np.testing.assert_allclose(score, first * second)
+    np.testing.assert_allclose(draws, [first * second])
 
 
 def test_switch_weeks_are_kept_out_of_the_regression(fair_market):

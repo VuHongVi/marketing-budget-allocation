@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import time
 from concurrent.futures import Executor, ProcessPoolExecutor
+from functools import partial
 
 import numpy as np
 import pandas as pd
@@ -27,7 +28,7 @@ from .data import read_table, write_output
 from .features import Panel, build_panel
 from .model import N_VARYING, interval
 from .optimiser import allocate_all
-from .policy import Estimator, Money
+from .policy import Estimator, Money, score_on_unseen_quarters
 from .validation import Settings
 
 BREAK_EVEN = 2.5  # marginal ROAS that pays for itself when 40% of net sales is gross margin
@@ -80,7 +81,7 @@ def summarise_simulation(known_truth: pd.DataFrame) -> dict:
 
 
 def calibrate_on_switches(weekly: pd.DataFrame, panel: Panel, settings: Settings) -> tuple[Estimator, dict]:
-    """Correct the regression with the moments when a channel was really switched off or on."""
+    """Correct the regression with the moments when a channel nearly stopped or came back."""
     market = natural_experiments.build_market(weekly, panel)
     switches = natural_experiments.find_switches(market)
     ordinary = natural_experiments.ordinary_rows(panel, switches)
@@ -139,13 +140,11 @@ def evaluate_plans(
     brands = estimator.panel.brands
     everything = estimator.judge(estimator.ordinary)
     everything_draws = estimator.judge_draws(estimator.ordinary, SEED)
-    halves = [
-        (estimator.calibrated(choose), estimator.judge(judge), estimator.judge_draws(judge, SEED + i))
-        for i, (choose, judge) in enumerate(estimator.halves())
-    ]
+    halves = estimator.judged_halves()
     plan_rows, gain_rows, portfolio_rows = [], [], []
     for cap in SHIFT_CAPS:
-        plan = allocate_all(effects, money.scale, money.spend, movable, cap)
+        best_split = partial(allocate_all, scales=money.scale, current=money.spend, movable=movable, cap=cap)
+        plan = best_split(effects)
         strategies = {
             "brand_plan": plan,
             "balance_rule": economics.balance_rule(money.spend, movable, cap),
@@ -156,14 +155,7 @@ def evaluate_plans(
             low, high = interval(sample)
             total_low, total_high = interval(sample.sum(axis=1))
             if name == "brand_plan":
-                # Choose on one half of the quarters, judge on the other, then swap.
-                refitted = [allocate_all(c, money.scale, money.spend, movable, cap) for c, _, _ in halves]
-                unseen = np.mean(
-                    [money.gain(j, p) for p, (_, j, _) in zip(refitted, halves, strict=True)], axis=0
-                )
-                unseen_draws = np.mean(
-                    [money.gain_draws(d, p) for p, (_, _, d) in zip(refitted, halves, strict=True)], axis=0
-                )
+                unseen, unseen_draws = score_on_unseen_quarters(halves, best_split, money.gain)
             else:
                 # The rules never looked at the estimates, so all quarters may judge them.
                 unseen, unseen_draws = (

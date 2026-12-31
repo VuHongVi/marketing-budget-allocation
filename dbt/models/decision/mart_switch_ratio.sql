@@ -1,4 +1,4 @@
--- How much of the regression effect survives when a channel is really switched off or on.
+-- How much of the regression effect is left at real switches, when a channel nearly stops or comes back.
 with definitions as (
 
     unpivot (

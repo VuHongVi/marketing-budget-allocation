@@ -1,9 +1,14 @@
-"""Check the model against moments when a brand really switched a channel off or on.
+"""Check the model against moments when a channel of a brand nearly stopped or came back.
 
 In ordinary weeks, budgets follow demand: automated bidding spends more when more people search. A
-regression then credits advertising with sales that would have come anyway. A switch is different. A
-person decided to stop or start a channel while the other channels stayed put, so the change in
-sales afterwards is much closer to the effect of the advertising itself.
+regression then credits advertising with sales that would have come anyway. A switch is different. One
+channel nearly stops, or comes back, from one week to the next. That is a decision more often than a
+reaction to demand, so the change in sales afterwards is closer to the effect of the advertising.
+
+It is still no clean experiment. "Off" means at most 20% of the spend on the other side of the switch,
+not zero, and the rest of the budget may move by a factor of up to 1.5. Both enter with the size they
+really had: the effect expected at a switch adds up the actual changes of all three steerable
+channels. robustness.py shows what stricter definitions of "off" do to the plan.
 
 The slopes are therefore learned from ordinary weeks only, the switches are held back, and the ratio
 between observed and predicted effects at the switches corrects the slopes.
@@ -79,8 +84,10 @@ def relative_change(sales: np.ndarray, brand: int, before: slice, after: slice, 
     return float(change[brand] - np.median(change[controls]))
 
 
-def switch_weeks(spend: np.ndarray, channel: int, window: int, others: float) -> list[tuple[int, str]]:
-    """Weeks where `channel` went off or on while the rest of the budget held still."""
+def switch_weeks(
+    spend: np.ndarray, channel: int, window: int, others: float, off_level: float = OFF_LEVEL
+) -> list[tuple[int, str]]:
+    """Weeks where `channel` went off or on while the rest stayed within a factor of 1 + `others`."""
     total = spend.sum(axis=1)
     rest = total - spend[:, channel]
     found = []
@@ -88,8 +95,8 @@ def switch_weeks(spend: np.ndarray, channel: int, window: int, others: float) ->
         before, after = slice(week - window, week), slice(week, week + window)
         level_before, level_after = spend[before, channel].mean(), spend[after, channel].mean()
         rest_before, rest_after = rest[before].mean(), rest[after].mean()
-        off = level_before > 0 and level_after <= OFF_LEVEL * level_before
-        on = level_after > 0 and level_before <= OFF_LEVEL * level_after
+        off = level_before > 0 and level_after <= off_level * level_before
+        on = level_after > 0 and level_before <= off_level * level_after
         if not (off or on):
             continue
         if max(level_before, level_after) < MIN_SHARE * total[before if off else after].mean():
@@ -109,13 +116,15 @@ def switch_weeks(spend: np.ndarray, channel: int, window: int, others: float) ->
     return switches
 
 
-def find_switches(market: Market, window: int = WINDOW, others: float = OTHER_CHANNELS) -> pd.DataFrame:
+def find_switches(
+    market: Market, window: int = WINDOW, others: float = OTHER_CHANNELS, off_level: float = OFF_LEVEL
+) -> pd.DataFrame:
     """All switches of the three steerable channels, with the sales change that followed."""
     found = [
         (brand, channel, week, kind)
         for brand, history in enumerate(market.histories)
         for channel in range(len(OPTIMISED))
-        for week, kind in switch_weeks(history.spend, channel, window, others)
+        for week, kind in switch_weeks(history.spend, channel, window, others, off_level)
     ]
     calendar = np.zeros((len(market.sales), len(market.histories)), dtype=bool)
     for brand, _, week, _ in found:

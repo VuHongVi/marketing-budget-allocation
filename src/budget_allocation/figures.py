@@ -16,6 +16,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from .config import DATABASE, FIGURES, GROUP_NAMES, METRICS, MODEL_OUTPUT, OPTIMISED  # noqa: E402
+from .natural_experiments import OFF_LEVEL  # noqa: E402
 
 INK, SOFT, MUTED, LINE = "#14213D", "#5B6475", "#A9B0BC", "#E3E6EA"
 TEAL, RUST = "#12907F", "#C4572E"  # checked for colour-blind readers and for contrast on white
@@ -90,7 +91,7 @@ def event_study(metrics: dict) -> None:
     study = load("event_study")
     drop = metrics["switches"]["average_change_weeks_1_to_7"]
     figure, axis = canvas(
-        f"When one channel goes dark, sales fall by about {abs(drop):.0%} and stay there",
+        f"When a channel falls to {OFF_LEVEL:.0%} of its spend or less, sales are about {abs(drop):.0%} down",
         f"Net sales against other businesses in the same weeks. {study['n_switches'].iloc[0]} switches, "
         "those back on are mirrored. Band: 95% interval",
     )
@@ -102,7 +103,7 @@ def event_study(metrics: dict) -> None:
     axis.scatter(weeks.iloc[-1], change.iloc[-1], s=70, color=TEAL, edgecolor="white", lw=2, zorder=3)
     last = f"{change.iloc[-1]:.0%}".replace("-", "−")
     axis.text(weeks.iloc[-1], change.iloc[-1] - 0.028, last, ha="center", va="top", fontweight="bold")
-    axis.text(-0.35, 0.095, "Channel switched off", color=SOFT, va="center")
+    axis.text(-0.35, 0.095, "Channel nearly stops", color=SOFT, va="center")
     # There is no week zero: the last week before the switch is -1, the first week after it is 1.
     axis.set_xticks([-8, -6, -4, -2, 0, 2, 4, 6], ["−8", "−6", "−4", "−2", "1", "3", "5", "7"])
     axis.set_xlabel("Week before or after the switch")
@@ -157,12 +158,15 @@ def simulation() -> None:
     figure.text(
         0.02,
         0.955,
-        "On markets with a known answer, only the calibrated estimate finds it",
+        "The more budgets follow demand, the more the regression needs the correction",
         fontsize=15,
         fontweight="bold",
         va="top",
     )
-    subtitle = "Estimated effect of each channel in simulated data, average of four markets per panel"
+    subtitle = (
+        "Estimated effect on simulated markets with a known answer, average of four markets per panel. "
+        "Switches come at random times"
+    )
     figure.text(0.02, 0.875, subtitle, color=SOFT, va="top")
     for axis, (level, name) in zip(axes, levels.items(), strict=True):
         rows = table[table["demand_following"] == level].set_index("channel_group_key").loc[OPTIMISED]
@@ -192,7 +196,7 @@ def plan_value(metrics: dict) -> None:
     table = metrics["recommended"]
     best = table["brand_plan"]["weekly_gain_usd"]
     figure, axis = canvas(
-        f"Only the business-by-business plan beats zero: +${best / 1e3:.0f}K a week from the same budget",
+        f"A plan per business should bring +${best / 1e3:.0f}K a week, more than one rule for all",
         "Extra net sales per week in thousand dollars when no channel changes by more than "
         f"{table['shift_cap']:.0%}. Lines: 95% interval",
         height=4.2,
@@ -202,7 +206,7 @@ def plan_value(metrics: dict) -> None:
     judge = ("unseen_gain_usd", "unseen_low_usd", "unseen_high_usd")
     rows = [
         (model, TEAL, "Model estimate", -0.15),
-        (judge, MUTED, "Independent judge on unseen quarters", 0.15),
+        (judge, MUTED, "Check on unseen quarters", 0.15),
     ]
     for position, key in enumerate(names):
         for columns, color, _, shift in rows:

@@ -1,0 +1,261 @@
+{
+  "switches": {
+    "n_switches": 188,
+    "n_fully_off": 56,
+    "n_rest_moved_over_10pct": 117,
+    "n_rest_moved_over_20pct": 67,
+    "median_rest_change": 0.15043032129391193
+  },
+  "by_off_level": [
+    {
+      "off_level": 0.2,
+      "n_switches": 188,
+      "n_brands_with_switches": 55,
+      "ratio": {
+        "search": 0.3349821625573421,
+        "shopping_pmax": 0.6365698840888024,
+        "meta": 0.6358275406944598
+      },
+      "median_next_dollar": {
+        "search": 2.158460666616927,
+        "shopping_pmax": 2.488115401400669,
+        "meta": 2.0806987893292854
+      },
+      "weekly_gain_usd": 46337.71819652004,
+      "gain_low_usd": 10032.681102430794,
+      "gain_high_usd": 95791.84116111117,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 63745.06532484751,
+        "profit_low_usd": 7361.907045932678,
+        "profit_high_usd": 103411.46381069937
+      }
+    },
+    {
+      "off_level": 0.1,
+      "n_switches": 111,
+      "n_brands_with_switches": 45,
+      "ratio": {
+        "search": 0.2593261211011718,
+        "shopping_pmax": 0.3439532776534366,
+        "meta": 0.34751147642010366
+      },
+      "median_next_dollar": {
+        "search": 1.5993570393026957,
+        "shopping_pmax": 1.3770992623497353,
+        "meta": 1.1518530784229701
+      },
+      "weekly_gain_usd": 28870.427193213458,
+      "gain_low_usd": 5696.591037134874,
+      "gain_high_usd": 79961.00622211487,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 119269.22482053624,
+        "profit_low_usd": -19272.86869215474,
+        "profit_high_usd": 162838.3876446682
+      }
+    },
+    {
+      "off_level": 0.05,
+      "n_switches": 95,
+      "n_brands_with_switches": 40,
+      "ratio": {
+        "search": 0.23861897176689884,
+        "shopping_pmax": 0.23861897176689884,
+        "meta": 0.23861897176689884
+      },
+      "median_next_dollar": {
+        "search": 1.485918897356871,
+        "shopping_pmax": 0.9611213977532103,
+        "meta": 0.7923090470484733
+      },
+      "weekly_gain_usd": 25873.91116767043,
+      "gain_low_usd": -21117.59411987424,
+      "gain_high_usd": 85218.1102647078,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 147207.8873316249,
+        "profit_low_usd": -52650.10656561444,
+        "profit_high_usd": 206040.1455408702
+      }
+    }
+  ],
+  "other_off_levels": [
+    {
+      "off_level": 0.15,
+      "n_switches": 151,
+      "n_brands_with_switches": 53,
+      "ratio": {
+        "search": 0.3033815360804593,
+        "shopping_pmax": 0.37536041190098923,
+        "meta": 0.3906027708971029
+      },
+      "median_next_dollar": {
+        "search": 1.9149929169165991,
+        "shopping_pmax": 1.5092613594226365,
+        "meta": 1.3065647540877476
+      },
+      "weekly_gain_usd": 34195.56161034211,
+      "gain_low_usd": 7784.411717277191,
+      "gain_high_usd": 68416.67063168997,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 108455.35295161004,
+        "profit_low_usd": 31662.299773658244,
+        "profit_high_usd": 138228.73015342094
+      }
+    },
+    {
+      "off_level": 0.25,
+      "n_switches": 237,
+      "n_brands_with_switches": 64,
+      "ratio": {
+        "search": 0.5346724186641925,
+        "shopping_pmax": 0.6661331564432064,
+        "meta": 0.6570697508757585
+      },
+      "median_next_dollar": {
+        "search": 3.4750560438243348,
+        "shopping_pmax": 2.5720527838626492,
+        "meta": 2.1601584561755947
+      },
+      "weekly_gain_usd": 58329.673562521006,
+      "gain_low_usd": -9687.22261942119,
+      "gain_high_usd": 95848.42714503079,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 59230.131142618426,
+        "profit_low_usd": 17562.588829212375,
+        "profit_high_usd": 86020.34630226906
+      }
+    },
+    {
+      "off_level": 0.3,
+      "n_switches": 294,
+      "n_brands_with_switches": 70,
+      "ratio": {
+        "search": 0.44754343394265705,
+        "shopping_pmax": 0.6801930332604408,
+        "meta": 0.6838252120955914
+      },
+      "median_next_dollar": {
+        "search": 3.4448505517283916,
+        "shopping_pmax": 2.59143687541251,
+        "meta": 2.3164033082745497
+      },
+      "weekly_gain_usd": 38766.867398478746,
+      "gain_low_usd": -16238.436993135265,
+      "gain_high_usd": 76189.83546195031,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 56193.09076607488,
+        "profit_low_usd": 30101.58609243128,
+        "profit_high_usd": 73545.92340283828
+      }
+    },
+    {
+      "off_level": 0.4,
+      "n_switches": 482,
+      "n_brands_with_switches": 80,
+      "ratio": {
+        "search": 0.7117165736700082,
+        "shopping_pmax": 0.7117165736700082,
+        "meta": 0.7117165736700082
+      },
+      "median_next_dollar": {
+        "search": 5.072397019082991,
+        "shopping_pmax": 2.829003972897291,
+        "meta": 2.506261183167674
+      },
+      "weekly_gain_usd": 45926.51747256721,
+      "gain_low_usd": -4664.832359484556,
+      "gain_high_usd": 83168.89615142361,
+      "cut_below_break_even": {
+        "weekly_profit_usd": 51069.79765686969,
+        "profit_low_usd": 33729.100341471894,
+        "profit_high_usd": 65710.30186788349
+      }
+    }
+  ],
+  "gain_by_brand": {
+    "n_brands_with_interval_above_zero": 1,
+    "largest_brand": "Unclassified 10",
+    "largest_gain_usd": 14141.205139931108,
+    "largest_gain_low_usd": -16919.68226263289,
+    "largest_gain_high_usd": 44837.83671618844
+  },
+  "unseen_quarters": {
+    "weekly_gain_usd": 102945.18037904991,
+    "gain_low_usd": 29829.449083381547,
+    "gain_high_usd": 117082.02806831239,
+    "n_brands_negative": 32,
+    "largest_brand": "Unclassified 10",
+    "largest_brand_share": 0.7113798108623494,
+    "without_largest_brand": {
+      "weekly_gain_usd": 29712.057431810914,
+      "gain_low_usd": -10085.602538351326,
+      "gain_high_usd": 51039.00521755246
+    }
+  },
+  "spend_options": {
+    "this_plan": {
+      "weekly_spend_change_usd": 0.0,
+      "weekly_net_sales_change_usd": 46337.71819652004,
+      "weekly_profit_usd": 18535.087278608054,
+      "profit_low_usd": 4013.072440972355,
+      "profit_high_usd": 38316.73646444451,
+      "unseen_quarters": {
+        "weekly_profit_usd": 41178.072151620014,
+        "profit_low_usd": 11931.779633352655,
+        "profit_high_usd": 46832.81122732499
+      }
+    },
+    "cut_meta_everywhere": {
+      "weekly_spend_change_usd": -129342.15,
+      "weekly_net_sales_change_usd": -280715.5553015299,
+      "weekly_profit_usd": 17055.924333247247,
+      "profit_low_usd": -68995.11008063516,
+      "profit_high_usd": 75273.77526768077,
+      "unseen_quarters": {
+        "weekly_profit_usd": 13118.430559544086,
+        "profit_low_usd": -12175.617645219167,
+        "profit_high_usd": 33051.91831443892
+      }
+    },
+    "cut_below_break_even": {
+      "weekly_spend_change_usd": -157505.03,
+      "weekly_net_sales_change_usd": -234399.90307837378,
+      "weekly_profit_usd": 63745.06532484751,
+      "profit_low_usd": 7361.907045932678,
+      "profit_high_usd": 103411.46381069937,
+      "share_of_versions_ahead_of_plan": 0.898,
+      "unseen_quarters": {
+        "weekly_profit_usd": 54947.85249764114,
+        "profit_low_usd": 33149.67449154856,
+        "profit_high_usd": 63488.33913559407
+      }
+    }
+  },
+  "first_round": {
+    "n_brands": 11,
+    "weekly_gain_usd": 37397.07162839413,
+    "gain_low_usd": 444.90374048191177,
+    "gain_high_usd": 80484.13811144822,
+    "share_of_gain": 0.8070546648367904,
+    "gain_share_of_net_sales": 0.008082474242707244,
+    "usual_drift": 0.09951697194734785,
+    "smallest_visible_drop": 0.24319338569659044,
+    "n_replays": 50
+  },
+  "meta_test": {
+    "break_even_drop": 0.19872850752459073,
+    "power_by_drop": [
+      {
+        "true_drop": 0.3007978042618096,
+        "power": 0.9314566216947802
+      },
+      {
+        "true_drop": 0.2,
+        "power": 0.5751450113498935
+      },
+      {
+        "true_drop": 0.17,
+        "power": 0.4344224935917438
+      }
+    ]
+  }
+}

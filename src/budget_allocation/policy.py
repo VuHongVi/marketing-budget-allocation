@@ -1,11 +1,17 @@
-"""What would a budget plan be worth, and would an outsider agree?
+"""What would a budget plan be worth, and does the gain hold on quarters it never saw?
 
 The model that proposes a plan is a bad judge of that plan: any optimiser looks good on the estimates
-it optimised. So every plan is also scored on quarters it never saw, by a judge that shares none of
-the model's assumptions: one separate regression per brand, with no pull towards an average.
+it optimised. So every plan is also scored on quarters it never saw, by a judge that gives every brand
+its own spend effects, with no pull towards an average.
+
+The judge is a check, not an independent proof. It has the same response curves as the model, and its
+effects are corrected with the same ratios, which come from the switches of all quarters. Its terms
+for season and promotions are the same for every brand.
 """
 
 from __future__ import annotations
+
+from collections.abc import Callable
 
 import numpy as np
 
@@ -58,11 +64,12 @@ class Estimator:
         return np.stack(effects), np.stack(ratios)
 
     def judge(self, rows: np.ndarray) -> np.ndarray:
-        """Calibrated effects from one regression per brand. Noisy, but free of the model's assumptions."""
+        """Calibrated effects, estimated for each brand on its own. Noisy, but not pulled to the average."""
         fitted = fit(self.panel, self.design, rows, JUDGE_RIDGE)
         return self._judged(fitted)
 
     def judge_draws(self, rows: np.ndarray, seed: int) -> np.ndarray:
+        """Bootstrap the quarters of the judge. The calibration ratios stay fixed."""
         weights = draw_block_weights(self.panel, rows, BOOTSTRAP_DRAWS, seed)
         fits = refit(self.panel, self.design, rows, weights, JUDGE_RIDGE)
         return np.stack([self._judged(fitted) for fitted in fits])
@@ -75,6 +82,29 @@ class Estimator:
         odd = self.panel.block % 2 == 1
         first, second = self.ordinary & odd, self.ordinary & ~odd
         return [(first, second), (second, first)]
+
+    def judged_halves(self) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+        """Effects to choose a plan with, then the judge's effects and draws from the other quarters."""
+        return [
+            (self.calibrated(choose), self.judge(judge), self.judge_draws(judge, SEED + i))
+            for i, (choose, judge) in enumerate(self.halves())
+        ]
+
+
+def score_on_unseen_quarters(
+    halves: list[tuple[np.ndarray, np.ndarray, np.ndarray]],
+    choose: Callable[[np.ndarray], np.ndarray],
+    value: Callable[[np.ndarray, np.ndarray], np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Choose a plan on one half of the quarters, judge it on the other, then swap and take the mean.
+
+    `halves` comes from `Estimator.judged_halves`, `choose` turns effects into a spend plan, `value`
+    scores a plan under given effects. Returns the score per brand and the same for every draw.
+    """
+    plans = [choose(effects) for effects, _, _ in halves]
+    score = np.mean([value(judge, plan) for plan, (_, judge, _) in zip(plans, halves, strict=True)], axis=0)
+    draws = np.mean([value(sample, plan) for plan, (_, _, sample) in zip(plans, halves, strict=True)], axis=0)
+    return score, draws
 
 
 class Money:

@@ -10,6 +10,7 @@ DATABASE = Path(os.environ.get("BUDGET_DB", ROOT / "data" / "warehouse.duckdb"))
 MODEL_OUTPUT = ROOT / "data" / "model_output"
 FIGURES = ROOT / "figures"
 METRICS = ROOT / "results" / "metrics.json"
+ROBUSTNESS = ROOT / "results" / "robustness.json"
 
 # Channel groups in model order. The first three have enough data to steer a budget.
 GROUPS = ["search", "shopping_pmax", "meta", "display_video", "tiktok"]

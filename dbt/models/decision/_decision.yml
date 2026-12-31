@@ -342,8 +342,8 @@ models:
 
   - name: mart_portfolio_gain
     description: >
-      Extra weekly net sales of all businesses together, from the model and from an independent
-      judge on unseen quarters. Grain: strategy x cap.
+      Extra weekly net sales of all businesses together, from the model and from a check on unseen
+      quarters. Grain: strategy x cap.
     config:
       contract:
         enforced: true
@@ -401,8 +401,9 @@ models:
       - name: unseen_gain_usd
         data_type: double
         description: >
-          The same plan type chosen on half of the quarters and judged on the other half by
-          separate regressions per business.
+          The same plan type chosen on half of the quarters and scored on the other half, with
+          separate effects per business. The correction from the switches is the same, so this is
+          a check and not an independent proof.
         data_tests: [not_null]
       - name: unseen_low_usd
         data_type: double
@@ -414,13 +415,14 @@ models:
         data_tests: [not_null]
       - name: unseen_share_brands_positive
         data_type: double
-        description: Share of businesses with a gain according to the independent judge.
+        description: Share of businesses with a gain according to the check on unseen quarters.
         data_tests: [not_null]
 
   - name: fct_channel_switch
     description: >
-      Natural experiments: a business stopped or started one channel while the rest of its budget
-      held still. Grain: one switch.
+      Natural experiments: one channel of a business fell to 20% of its spend or less, or came
+      back from there, while the rest of its budget stayed within a factor of 1.5. Grain: one
+      switch.
     config:
       contract:
         enforced: true
@@ -520,11 +522,11 @@ models:
         data_tests: [not_null]
       - name: lowest_ratio_any_definition
         data_type: double
-        description: Lowest value over six definitions of a switch.
+        description: Lowest value over six combinations of window and limit for the other channels.
         data_tests: [not_null]
       - name: highest_ratio_any_definition
         data_type: double
-        description: Highest value over six definitions of a switch.
+        description: Highest value over six combinations of window and limit for the other channels.
         data_tests: [not_null]
 
   - name: mart_event_study

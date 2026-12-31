@@ -180,10 +180,10 @@
 <path d="M20 11.5A8 8 0 0 0 5.6 7.2L4 9 M4 4.5V9h4.5 M4 12.5a8 8 0 0 0 14.4 4.3L20 15 M20 19.5V15h-4.5" transform="translate(13 379) scale(0.875)" fill="none" stroke="#526079" stroke-width="1.94" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="43" y="395" font-size="14.5" font-weight="600" fill="#16213A">GitHub Actions</text>
 <text x="157.552" y="395" font-size="13" fill="#526079">runs from the raw file to the decision tables on every change</text>
-<rect x="770.93" y="377" width="134.07" height="26" rx="13" fill="#E6F4F2" stroke="#A5D6CE" stroke-width="1"/>
-<path d="M5 12.5 10 17.5 19.5 7" transform="translate(780.93 383) scale(0.5833)" fill="none" stroke="#0B7567" stroke-width="3.43" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="798.93" y="394.5" font-size="13" font-weight="600" fill="#16213A">91 Python tests</text>
-<rect x="645.435" y="377" width="117.495" height="26" rx="13" fill="#E6F4F2" stroke="#A5D6CE" stroke-width="1"/>
-<path d="M5 12.5 10 17.5 19.5 7" transform="translate(655.435 383) scale(0.5833)" fill="none" stroke="#0B7567" stroke-width="3.43" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="673.435" y="394.5" font-size="13" font-weight="600" fill="#16213A">363 dbt tests</text>
+<rect x="763.75" y="377" width="141.25" height="26" rx="13" fill="#E6F4F2" stroke="#A5D6CE" stroke-width="1"/>
+<path d="M5 12.5 10 17.5 19.5 7" transform="translate(773.75 383) scale(0.5833)" fill="none" stroke="#0B7567" stroke-width="3.43" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="791.75" y="394.5" font-size="13" font-weight="600" fill="#16213A">103 Python tests</text>
+<rect x="638.255" y="377" width="117.495" height="26" rx="13" fill="#E6F4F2" stroke="#A5D6CE" stroke-width="1"/>
+<path d="M5 12.5 10 17.5 19.5 7" transform="translate(648.255 383) scale(0.5833)" fill="none" stroke="#0B7567" stroke-width="3.43" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="666.255" y="394.5" font-size="13" font-weight="600" fill="#16213A">363 dbt tests</text>
 </svg>
